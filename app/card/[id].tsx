@@ -1,0 +1,207 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
+
+import * as haptics from '@/data/haptics';
+import { breadcrumb } from '@/data/stats';
+import { useStore } from '@/data/store';
+import { dueLabel } from '@/lib/format';
+import { S, subjectColor, usePalette, useTypography } from '@/theme';
+import { Btn, Empty, Field, IconBtn, Loading, Notice, Panel, Pill, Screen, useNow } from '@/ui/kit';
+
+export default function CardScreen() {
+  const router = useRouter();
+  const C = usePalette();
+  const T = useTypography();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { state, ready, dispatch } = useStore();
+  const now = useNow();
+  const card = id ? state.cards[id] : undefined;
+
+  const [q, setQ] = useState(card?.q ?? '');
+  const [a, setA] = useState(card?.a ?? '');
+  const [note, setNote] = useState(card?.note ?? '');
+  const [tag, setTag] = useState(card?.tag ?? '');
+  const [hydratedId, setHydratedId] = useState<string | null>(card?.id ?? null);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // Sync form fields when storage hydrates or route id changes
+  useEffect(() => {
+    if (card && card.id !== hydratedId) {
+      setQ(card.q);
+      setA(card.a);
+      setNote(card.note ?? '');
+      setTag(card.tag ?? '');
+      setHydratedId(card.id);
+      setSaved(false);
+      setError(null);
+    }
+  }, [card, hydratedId]);
+
+  if (!ready) {
+    return (
+      <Screen>
+        <Loading />
+      </Screen>
+    );
+  }
+
+  if (!card) {
+    return (
+      <Screen>
+        <Btn
+          label="Back"
+          icon="chevron-back"
+          variant="quiet"
+          small
+          onPress={() => router.back()}
+          style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }}
+        />
+        <View style={{ marginTop: S.lg }}>
+          <Empty
+            title="Card not found"
+            body="It may have been deleted. Return to the library to continue."
+            action={<Btn label="Open library" onPress={() => router.replace('/folders')} full />}
+          />
+        </View>
+      </Screen>
+    );
+  }
+
+  const folder = state.folders[card.folderId];
+  const color = folder ? subjectColor(folder.subject, C.mode) : C.accent;
+  const srs = state.srs[card.id];
+  const missing = !a.trim();
+
+  function onSave() {
+    if (!q.trim()) {
+      setError('The question cannot be empty.');
+      haptics.warn();
+      return;
+    }
+    dispatch({
+      type: 'updateCard',
+      id: card!.id,
+      patch: { q: q.trim(), a: a.trim(), note: note.trim(), tag: tag.trim(), needsAnswer: a.trim() ? false : true },
+    });
+    setError(null);
+    setSaved(true);
+    haptics.success();
+  }
+
+  return (
+    <Screen>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: S.sm }}>
+        <Btn
+          label="Back"
+          icon="chevron-back"
+          variant="quiet"
+          small
+          onPress={() => router.back()}
+          style={{ paddingHorizontal: 0 }}
+        />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.xs }}>
+          <Pill label={folder ? folder.subject : 'Unsorted'} color={color} />
+          <IconBtn
+            icon={card.starred ? 'star' : 'star-outline'}
+            label={card.starred ? 'Remove star' : 'Star card'}
+            color={C.star}
+            active={!!card.starred}
+            size={36}
+            onPress={() => {
+              haptics.tick();
+              dispatch({ type: 'toggleStar', cardId: card.id });
+            }}
+          />
+        </View>
+      </View>
+
+      <Text style={[T.eyebrow, { marginTop: S.sm }]}>Card editor</Text>
+      <Text numberOfLines={2} style={[T.h1, { marginTop: 2 }]}>
+        {folder?.name ?? 'Unsorted'}
+      </Text>
+      <Text style={[T.micro, { color: C.muted, marginTop: 2 }]}>{breadcrumb(state, card.folderId)}</Text>
+
+      <View style={{ flexDirection: 'row', gap: S.xs, marginTop: S.md, flexWrap: 'wrap' }}>
+        <Pill label={card.source === 'pack' ? 'deck pack' : 'custom / edited'} color={C.muted} />
+        {srs ? (
+          <Pill label={`${srs.reps} reviews · ease ${srs.ease.toFixed(2)}`} color={C.accent} />
+        ) : (
+          <Pill label="unseen" color={C.muted} />
+        )}
+        {srs ? <Pill label={srs.due <= now ? 'due now' : dueLabel(srs.due, now)} color={srs.due <= now ? C.accent : C.muted} /> : null}
+        {srs && srs.lapses > 0 ? <Pill label={`${srs.lapses} lapses`} color={C.danger} /> : null}
+      </View>
+
+      {missing ? (
+        <View style={{ marginTop: S.md }}>
+          <Notice tone="info" text="This archived card has no answer saved. Fill it in below so it can be graded." />
+        </View>
+      ) : null}
+
+      <View style={{ marginTop: S.lg, gap: S.md }}>
+        <Field label="Question" value={q} onChangeText={setQ} multiline placeholder="The prompt on the card face" />
+        <Field
+          label="Answer"
+          value={a}
+          onChangeText={setA}
+          multiline
+          placeholder="Flip side — the fact, figure or argument"
+          inputStyle={{ minHeight: 120 }}
+        />
+        <Field label="Note (optional)" value={note} onChangeText={setNote} multiline placeholder="Caveat, reference, mnemonic" />
+        <Field label="Tag (optional)" value={tag} onChangeText={setTag} placeholder="Prelims · Topic" />
+        {error ? <Notice tone="error" text={error} /> : null}
+        {saved ? <Notice tone="success" text="Saved locally. Future deck syncs will preserve your edit." /> : null}
+        <View style={{ flexDirection: 'row', gap: S.sm }}>
+          <Btn label="Save changes" icon="checkmark" onPress={onSave} grow />
+          <Btn label="Close" variant="secondary" onPress={() => router.back()} grow />
+        </View>
+      </View>
+
+      <View style={{ marginTop: S.xl, gap: S.sm }}>
+        <Panel style={{ gap: S.sm }}>
+          <Text style={[T.h2, { fontSize: 15 }]}>Scheduling</Text>
+          <Text style={T.small}>
+            {srs
+              ? `${srs.reps} reviews, interval ${srs.ivl.toFixed(1)} days, ease ${srs.ease.toFixed(2)}, next ${dueLabel(srs.due, now)}.`
+              : 'Not graded yet — joins the queue for this folder.'}
+          </Text>
+          <Btn
+            label="Study this folder"
+            icon="play-outline"
+            variant="secondary"
+            small
+            onPress={() => router.push({ pathname: '/study', params: { folder: card.folderId, scope: 'all' } })}
+          />
+        </Panel>
+      </View>
+
+      <View style={{ marginTop: S.xl, gap: S.sm }}>
+        {confirmDelete ? (
+          <Panel style={{ gap: S.sm }}>
+            <Text style={T.h2}>Delete this card?</Text>
+            <Text style={T.small}>Removes the question, answer, and review history permanently.</Text>
+            <View style={{ flexDirection: 'row', gap: S.sm }}>
+              <Btn
+                label="Yes, delete"
+                variant="danger"
+                onPress={() => {
+                  dispatch({ type: 'deleteCard', id: card.id });
+                  haptics.warn();
+                  router.back();
+                }}
+                grow
+              />
+              <Btn label="Keep it" variant="secondary" onPress={() => setConfirmDelete(false)} grow />
+            </View>
+          </Panel>
+        ) : (
+          <Btn label="Delete card" icon="trash-outline" variant="danger" onPress={() => setConfirmDelete(true)} full />
+        )}
+      </View>
+    </Screen>
+  );
+}
