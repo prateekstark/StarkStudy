@@ -7,7 +7,6 @@ import * as haptics from '@/data/haptics';
 import { todayKey } from '@/data/scheduler';
 import {
   breadcrumb,
-  descendantIds,
   missingAnswers,
   starredCards,
   subjectCardIds,
@@ -264,7 +263,7 @@ export default function StudyScreen() {
 
   if (queue.length === 0) {
     const scopeIds = params.folder
-      ? descendantIds(state, params.folder)
+      ? subtreeCardIds(state, params.folder)
       : params.subject
         ? subjectCardIds(state, params.subject as SubjectId)
         : undefined;

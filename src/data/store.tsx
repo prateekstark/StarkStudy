@@ -137,11 +137,11 @@ function reducer(state: StudyState, action: Action): StudyState {
       const srs = { ...state.srs };
       const deletedSet = new Set(state.deletedIds ?? []);
       for (const id of doomed) {
-        if (folders[id]?.source !== 'user') deletedSet.add(id);
+        if (fromPack(id)) deletedSet.add(id);
         delete folders[id];
         for (const c of Object.values(cards)) {
           if (c.folderId === id) {
-            if (c.source === 'pack') deletedSet.add(c.id);
+            if (fromPack(c.id)) deletedSet.add(c.id);
             delete cards[c.id];
             delete srs[c.id];
           }
@@ -182,7 +182,7 @@ function reducer(state: StudyState, action: Action): StudyState {
       delete cards[action.id];
       delete srs[action.id];
       const deletedIds =
-        existing?.source === 'pack'
+        existing && fromPack(action.id)
           ? Array.from(new Set([...(state.deletedIds ?? []), action.id]))
           : state.deletedIds;
       return { ...state, cards, srs, deletedIds };
@@ -207,6 +207,15 @@ function reducer(state: StudyState, action: Action): StudyState {
     case 'resetProgress':
       return { ...state, srs: {}, dayLog: {} };
   }
+}
+
+/**
+ * True for folders/cards that originated in the deck pack. Editing or renaming one flips its
+ * `source` to 'user', so the ID prefix (user-made items are always `u-…`) is the reliable
+ * signal for whether a deletion needs a tombstone to stop sync re-adding it.
+ */
+function fromPack(id: string): boolean {
+  return !id.startsWith('u-');
 }
 
 function subtreeIds(state: StudyState, folderId: string): string[] {

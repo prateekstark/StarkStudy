@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 
 import * as haptics from '@/data/haptics';
-import { breadcrumb, childrenOf, descendantIds, folderCounts, missingAnswers } from '@/data/stats';
+import { breadcrumb, cardIdsIn, childrenOf, descendantIds, folderCounts, missingAnswers } from '@/data/stats';
 import { buildQueue, useStore } from '@/data/store';
 import { dueLabel, plural } from '@/lib/format';
 import { R, S, subjectColor, tint, usePalette, useTypography } from '@/theme';
@@ -60,7 +60,7 @@ export default function FolderScreen() {
     });
   }, [state, id, filter]);
 
-  const missing = useMemo(() => (id ? missingAnswers(state, 50, descendantIds(state, id)) : []), [state, id]);
+  const missing = useMemo(() => (id ? missingAnswers(state, 50, cardIdsIn(state, descendantIds(state, id))) : []), [state, id]);
   const queued = useMemo(() => (id ? buildQueue(state, id, now).length : 0), [state, id, now]);
   const shown = showAll || filter.trim() ? cards : cards.slice(0, 15);
 
