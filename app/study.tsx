@@ -14,6 +14,7 @@ import {
 } from '@/data/stats';
 import { buildQueue, subtreeCardIds, useStore, type QueueItem } from '@/data/store';
 import { dueLabel, nextInterval, plural } from '@/lib/format';
+import { goBack } from '@/lib/nav';
 import { R, S, subjectColor, tint, usePalette, useTypography } from '@/theme';
 import type { Grade, Srs, SubjectId } from '@/types';
 import {
@@ -214,7 +215,7 @@ export default function StudyScreen() {
   }, [history, queue, dispatch]);
 
   const finish = useCallback(() => {
-    router.back();
+    goBack(router);
   }, [router]);
 
   // Keyboard shortcuts on web: Space/Enter flip, 1-4 grade, Z undo, S star, Esc exit

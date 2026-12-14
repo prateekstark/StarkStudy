@@ -6,6 +6,7 @@ import * as haptics from '@/data/haptics';
 import { childrenOf, folderCounts, rootsOf } from '@/data/stats';
 import { useStore } from '@/data/store';
 import { parseBulk } from '@/lib/parse';
+import { goBack } from '@/lib/nav';
 import { R, S, SUBJECTS, subjectColor, usePalette, useTypography } from '@/theme';
 import type { SubjectId } from '@/types';
 import { FolderPicker } from '@/ui/FolderPicker';
@@ -112,7 +113,7 @@ export default function AddScreen() {
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Eyebrow>Add material</Eyebrow>
-        <Btn label="Close" icon="close" variant="ghost" small onPress={() => router.back()} />
+        <Btn label="Close" icon="close" variant="ghost" small onPress={() => goBack(router)} />
       </View>
       <Text style={[T.h1, { marginTop: S.xs }]}>Add cards or folders</Text>
       <Text style={[T.small, { marginTop: 2 }]}>

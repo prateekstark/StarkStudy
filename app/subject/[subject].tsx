@@ -15,6 +15,7 @@ import {
 } from '@/data/stats';
 import { buildQueue, useStore } from '@/data/store';
 import { plural } from '@/lib/format';
+import { goBack } from '@/lib/nav';
 import {
   R,
   S,
@@ -69,7 +70,7 @@ export default function SubjectScreen() {
         icon="chevron-back"
         variant="quiet"
         small
-        onPress={() => router.back()}
+        onPress={() => goBack(router, '/folders')}
         style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }}
       />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, marginTop: S.xs }}>

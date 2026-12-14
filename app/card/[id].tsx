@@ -6,6 +6,7 @@ import * as haptics from '@/data/haptics';
 import { breadcrumb } from '@/data/stats';
 import { useStore } from '@/data/store';
 import { dueLabel } from '@/lib/format';
+import { goBack } from '@/lib/nav';
 import { S, subjectColor, usePalette, useTypography } from '@/theme';
 import { Btn, Empty, Field, IconBtn, Loading, Notice, Panel, Pill, Screen, useNow } from '@/ui/kit';
 
@@ -56,7 +57,7 @@ export default function CardScreen() {
           icon="chevron-back"
           variant="quiet"
           small
-          onPress={() => router.back()}
+          onPress={() => goBack(router, '/folders')}
           style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }}
         />
         <View style={{ marginTop: S.lg }}>
@@ -71,6 +72,7 @@ export default function CardScreen() {
   }
 
   const folder = state.folders[card.folderId];
+  const backTo = folder ? (`/folder/${folder.id}` as const) : ('/folders' as const);
   const color = folder ? subjectColor(folder.subject, C.mode) : C.accent;
   const srs = state.srs[card.id];
   const missing = !a.trim();
@@ -99,7 +101,7 @@ export default function CardScreen() {
           icon="chevron-back"
           variant="quiet"
           small
-          onPress={() => router.back()}
+          onPress={() => goBack(router, backTo)}
           style={{ paddingHorizontal: 0 }}
         />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.xs }}>
@@ -157,7 +159,7 @@ export default function CardScreen() {
         {saved ? <Notice tone="success" text="Saved locally. Future deck syncs will preserve your edit." /> : null}
         <View style={{ flexDirection: 'row', gap: S.sm }}>
           <Btn label="Save changes" icon="checkmark" onPress={onSave} grow />
-          <Btn label="Close" variant="secondary" onPress={() => router.back()} grow />
+          <Btn label="Close" variant="secondary" onPress={() => goBack(router, backTo)} grow />
         </View>
       </View>
 
@@ -191,7 +193,7 @@ export default function CardScreen() {
                 onPress={() => {
                   dispatch({ type: 'deleteCard', id: card.id });
                   haptics.warn();
-                  router.back();
+                  goBack(router, backTo);
                 }}
                 grow
               />

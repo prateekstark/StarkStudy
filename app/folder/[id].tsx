@@ -7,6 +7,7 @@ import * as haptics from '@/data/haptics';
 import { breadcrumb, cardIdsIn, childrenOf, descendantIds, folderCounts, missingAnswers } from '@/data/stats';
 import { buildQueue, useStore } from '@/data/store';
 import { dueLabel, plural } from '@/lib/format';
+import { goBack } from '@/lib/nav';
 import { R, S, subjectColor, tint, usePalette, useTypography } from '@/theme';
 import {
   Btn,
@@ -80,7 +81,7 @@ export default function FolderScreen() {
           icon="chevron-back"
           variant="quiet"
           small
-          onPress={() => router.back()}
+          onPress={() => goBack(router, '/folders')}
           style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }}
         />
         <View style={{ marginTop: S.lg }}>
