@@ -17,6 +17,11 @@ const CONTENT_PACK = path.join(ROOT, 'content', 'pack.json');
 const SRC_PACK = path.join(ROOT, 'src', 'content', 'pack.json');
 const POLITY_HTML = path.join(ROOT, 'Polity flashcards (offline).html');
 const INCOMING_DIR = path.join(ROOT, 'content', 'incoming');
+// Raw source decks are gitignored; look in the repo root first, then new_fcs/.
+const ANCIENT_MEDIEVAL_HTML = [
+  path.join(ROOT, 'AncientMedieval_Flashcards.html'),
+  path.join(ROOT, 'new_fcs', 'AncientMedieval_Flashcards.html'),
+].find((p) => fs.existsSync(p));
 
 const args = process.argv.slice(2);
 const forceBump = args.includes('--bump');
@@ -152,6 +157,92 @@ function loadGs2Supplement() {
   return { folders, cards };
 }
 
+/**
+ * Ancient & Medieval India deck. The source HTML only carries slide numbers (`p`), so
+ * chapters are assigned by slide range. Card IDs come from the source's own stable `id`.
+ * Source fields: t (Q prelims PYQ, F fact, M mains, MAP map/picture), p slide, k topic,
+ * f front, b back, cr critical flag, img embedded picture (not supported in-app).
+ */
+const AM_ROOT = 'f-anmed';
+const AM_ERAS = [
+  { id: 'f-anmed-ancient', name: 'Ancient India' },
+  { id: 'f-anmed-medieval', name: 'Medieval India' },
+];
+// [chapter number, name, era, slide ranges]
+const AM_CHAPTERS = [
+  ['01', 'Sources & Historiography', 'ancient', [[1, 16]]],
+  ['02', 'Prehistory, Chalcolithic & Megaliths', 'ancient', [[17, 34], [67, 69]]],
+  ['03', 'Indus Valley Civilisation', 'ancient', [[35, 66]]],
+  ['04', 'Vedic Age', 'ancient', [[70, 95]]],
+  ['05', 'Buddhism', 'ancient', [[96, 122]]],
+  ['06', 'Jainism & Other Sects', 'ancient', [[123, 141]]],
+  ['07', 'Mahajanapadas, Persian & Greek Invasions', 'ancient', [[142, 161]]],
+  ['08', 'Mauryan Empire', 'ancient', [[162, 193]]],
+  ['09', 'Post-Mauryan: Shungas to Satavahanas', 'ancient', [[194, 224]]],
+  ['10', 'Sangam Age & Keeladi', 'ancient', [[225, 242]]],
+  ['11', 'Gupta Age', 'ancient', [[243, 277]]],
+  ['12', 'Post-Gupta: Harsha, Chalukyas, Pallavas', 'ancient', [[278, 306]]],
+  ['13', 'Tripartite Struggle: Pratiharas, Palas, Rashtrakutas', 'medieval', [[307, 321]]],
+  ['14', 'Rajput & Regional Kingdoms', 'medieval', [[322, 347]]],
+  ['15', 'Arab & Turkish Invasions', 'medieval', [[348, 360]]],
+  ['16', 'Delhi Sultanate: Dynasties', 'medieval', [[361, 389]]],
+  ['17', 'Delhi Sultanate: Administration & Culture', 'medieval', [[390, 402]]],
+  ['18', 'Vijayanagara & Bahmani', 'medieval', [[403, 418]]],
+  ['19', 'Provincial Kingdoms', 'medieval', [[419, 427]]],
+  ['20', 'Babur, Humayun & Sher Shah', 'medieval', [[428, 441]]],
+  ['21', 'Akbar', 'medieval', [[442, 459]]],
+  ['22', 'Later Mughals: Jahangir to Aurangzeb & Decline', 'medieval', [[460, 481]]],
+];
+const AM_STAGE = { Q: 'Prelims PYQ', F: 'Fact', M: 'Mains', MAP: 'Map', A: 'Slide recall' };
+
+function parseAncientMedievalHtml(filePath) {
+  if (!filePath) return { folders: [], cards: [] };
+  const html = fs.readFileSync(filePath, 'utf8');
+  const marker = 'const DATA=';
+  const start = html.indexOf(marker);
+  if (start === -1) return { folders: [], cards: [] };
+  // DATA is a JSON array literal followed by `;`; slice to the first `;const ` after it.
+  const end = html.indexOf(';const ', start);
+  const raw = JSON.parse(html.slice(start + marker.length, end));
+  if (!Array.isArray(raw) || raw.length === 0) return { folders: [], cards: [] };
+
+  const folders = [
+    { id: AM_ROOT, name: 'Ancient & Medieval India', parentId: null, subject: 'GS1' },
+    { id: `${AM_ROOT}-00`, name: '00 · PYQ Bank (Critical)', parentId: AM_ROOT, subject: 'GS1' },
+    ...AM_ERAS.map((e) => ({ ...e, parentId: AM_ROOT, subject: 'GS1' })),
+  ];
+  const chapterFor = new Map();
+  for (const [num, name, era, ranges] of AM_CHAPTERS) {
+    const id = `${AM_ROOT}-${num}`;
+    folders.push({ id, name: `${num} · ${name}`, parentId: `${AM_ROOT}-${era}`, subject: 'GS1' });
+    for (const [a, b] of ranges) for (let p = a; p <= b; p++) chapterFor.set(p, id);
+  }
+
+  const cards = [];
+  for (const item of raw) {
+    const slide = Number(item.p) || 0;
+    const folderId = slide === 0 ? `${AM_ROOT}-00` : chapterFor.get(slide);
+    if (!folderId) throw new Error(`Ancient/Medieval card ${item.id}: slide ${slide} has no chapter`);
+    const topic = String(item.k || '').trim();
+    const stage = AM_STAGE[item.t] || '';
+    // Topics like "Prelims 1996" or "PYQ 2024 · Pahlavi" already say what they are.
+    const base = /^(Prelims|PYQ|Mains|CDS)\b/.test(topic) ? topic : [stage, topic].filter(Boolean).join(' · ');
+    const tag = item.cr ? `Critical · ${base}` : base;
+    const notes = [];
+    if (slide > 0) notes.push(`Slide ${slide}`);
+    if (item.img) notes.push('Has a map/picture in the original HTML deck');
+    cards.push({
+      id: `c-anmed-${item.id}`,
+      folderId,
+      q: String(item.f || '').trim(),
+      a: String(item.b || '').trim(),
+      ...(notes.length ? { note: notes.join(' · ') } : {}),
+      ...(tag ? { tag } : {}),
+    });
+  }
+  return { folders, cards };
+}
+
 function loadIncomingDecks() {
   if (!fs.existsSync(INCOMING_DIR)) return { folders: [], cards: [] };
   const folders = [];
@@ -184,6 +275,11 @@ function main() {
   const gs2 = loadGs2Supplement();
   for (const f of gs2.folders) folderById.set(f.id, f);
   for (const c of gs2.cards) cardById.set(c.id, c);
+
+  // Upsert Ancient & Medieval India HTML cards
+  const anmed = parseAncientMedievalHtml(ANCIENT_MEDIEVAL_HTML);
+  for (const f of anmed.folders) folderById.set(f.id, f);
+  for (const c of anmed.cards) cardById.set(c.id, c);
 
   // Upsert any incoming JSON packs dropped into content/incoming/
   const incoming = loadIncomingDecks();
