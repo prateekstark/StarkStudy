@@ -256,6 +256,41 @@ function loadIncomingDecks() {
   return { folders, cards };
 }
 
+const STAGES = [
+  { key: 'prelims', name: 'Prelims', test: /^(Critical · )?Prelims\b/i },
+  { key: 'mains', name: 'Mains', test: /^(Critical · )?Mains\b/i },
+];
+const STAGE_FOLDER = /--(prelims|mains)$/;
+
+function examStage(card) {
+  const tag = (card.tag || '').trim();
+  return STAGES.find((s) => s.test.test(tag)) || null;
+}
+
+/**
+ * Moves every card tagged Prelims… or Mains… into a "Prelims" or "Mains" subfolder
+ * of the folder it belongs to (ids `<folder>--prelims` / `<folder>--mains`).
+ * Untagged cards stay in the parent folder. Idempotent: a card already in a stage
+ * folder is first taken back to its parent, so rebuilding gives the same pack.
+ */
+function splitByExamStage(folderById, cardById) {
+  for (const card of cardById.values()) {
+    let home = card.folderId;
+    if (STAGE_FOLDER.test(home)) home = folderById.get(home)?.parentId || home.replace(STAGE_FOLDER, '');
+    const parent = folderById.get(home);
+    const stage = examStage(card);
+    if (!parent || !stage) {
+      card.folderId = home;
+      continue;
+    }
+    const stageId = `${home}--${stage.key}`;
+    if (!folderById.has(stageId)) {
+      folderById.set(stageId, { id: stageId, name: stage.name, parentId: home, subject: parent.subject });
+    }
+    card.folderId = stageId;
+  }
+}
+
 function main() {
   const base = loadBasePack();
   const prevHash = stableHash({ folders: base.folders, cards: base.cards });
@@ -285,6 +320,8 @@ function main() {
   const incoming = loadIncomingDecks();
   for (const f of incoming.folders) folderById.set(f.id, f);
   for (const c of incoming.cards) cardById.set(c.id, c);
+
+  splitByExamStage(folderById, cardById);
 
   const folders = Array.from(folderById.values());
   const cards = Array.from(cardById.values());
