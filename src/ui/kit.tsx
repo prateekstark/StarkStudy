@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -7,7 +7,6 @@ import {
   Pressable,
   ScrollView,
   StyleProp,
-  StyleSheet,
   Text,
   TextInput,
   TextInputProps,
@@ -390,7 +389,7 @@ export function Pill({
       }}
     >
       {icon ? <Ionicons name={icon} size={11} color={fg} /> : null}
-      <Text style={[T.micro, { color: fg, fontWeight: '700', fontSize: 11 }]}>{label}</Text>
+      <Text style={[T.micro, { color: fg, fontWeight: '700', fontSize: 12 }]}>{label}</Text>
     </View>
   );
 }
@@ -405,9 +404,11 @@ export function Bar({ value, color, height = 6 }: { value: number; color?: strin
   );
 }
 
+/** List row. `action` sits beside the pressable area, never inside it, so both stay reachable. */
 export function Row({
   onPress,
   children,
+  action,
   accessibilityLabel,
   accessibilityHint,
   indent = 0,
@@ -416,6 +417,7 @@ export function Row({
 }: {
   onPress?: () => void;
   children: React.ReactNode;
+  action?: React.ReactNode;
   accessibilityLabel?: string;
   accessibilityHint?: string;
   indent?: number;
@@ -425,41 +427,52 @@ export function Row({
   const C = usePalette();
   const { onFocus, onBlur, ring } = useFocusRing();
   const [pressed, setPressed] = useState(false);
-  const base: StyleProp<ViewStyle> = [
-    {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: S.md,
-      paddingVertical: S.md,
-      paddingHorizontal: S.md,
-      paddingLeft: S.md + indent,
-      borderRadius: R.md,
-      backgroundColor: pressed ? C.surfaceHi : C.surface,
-      borderWidth: 1,
-      borderColor: C.border,
-      minHeight: MIN_TOUCH + 6,
-    },
-    cardShadow(C, false),
-    ring,
-    style,
-  ];
-  if (!onPress) return <View style={base}>{children}</View>;
+  const inner: ViewStyle = {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: S.md,
+    paddingVertical: S.md,
+    paddingLeft: S.md + indent,
+    paddingRight: action ? S.sm : S.md,
+    minHeight: MIN_TOUCH + 6,
+  };
   return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityHint={accessibilityHint}
-      focusable
-      onPress={onPress}
-      onFocus={onFocus}
-      onBlur={onBlur}
-      onPressIn={() => setPressed(true)}
-      onPressOut={() => setPressed(false)}
-      style={base}
+    <View
+      style={[
+        {
+          flexDirection: 'row',
+          alignItems: 'center',
+          borderRadius: R.md,
+          backgroundColor: pressed ? C.surfaceHi : C.surface,
+          borderWidth: 1,
+          borderColor: C.border,
+        },
+        ring,
+        style,
+      ]}
     >
-      {children}
-    </Pressable>
+      {onPress ? (
+        <Pressable
+          testID={testID}
+          accessibilityRole="button"
+          accessibilityLabel={accessibilityLabel}
+          accessibilityHint={accessibilityHint}
+          focusable
+          onPress={onPress}
+          onFocus={onFocus}
+          onBlur={onBlur}
+          onPressIn={() => setPressed(true)}
+          onPressOut={() => setPressed(false)}
+          style={inner}
+        >
+          {children}
+        </Pressable>
+      ) : (
+        <View style={inner}>{children}</View>
+      )}
+      {action ? <View style={{ paddingRight: S.sm }}>{action}</View> : null}
+    </View>
   );
 }
 
@@ -487,7 +500,7 @@ export function SectionHead({
   const T = useTypography();
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: S.md }, style]}>
-      <Text style={[T.eyebrow, { color: C.muted, letterSpacing: 1.4 }]}>{title}</Text>
+      <Text accessibilityRole="header" style={[T.h2, { color: C.heading }]}>{title}</Text>
       {right}
     </View>
   );
@@ -592,7 +605,7 @@ export function Field({
   const { onFocus, onBlur, ring } = useFocusRing();
   return (
     <View style={[{ gap: S.xs }, style]}>
-      <Text style={[T.micro, { color: C.muted, fontWeight: '700', letterSpacing: 0.7, textTransform: 'uppercase' }]}>
+      <Text style={[T.micro, { color: C.muted, fontWeight: '700' }]}>
         {label}
       </Text>
       <TextInput
@@ -677,8 +690,121 @@ export function useNow(): number {
   return now;
 }
 
-export function useStableIds<T extends { id: string }>(items: T[]): T[] {
-  return useMemo(() => items, [items]);
+/** One choice from a short list, as wrapping chips. */
+export function Choices<V extends string | number>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: Array<{ value: V; label: string; count?: number; color?: string }>;
+  value: V;
+  onChange: (v: V) => void;
+}) {
+  const C = usePalette();
+  const T = useTypography();
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>
+      {options.map((o) => {
+        const active = o.value === value;
+        const empty = o.count === 0;
+        const col = o.color ?? C.accent;
+        return (
+          <FocusPressable
+            key={String(o.value)}
+            accessibilityLabel={o.count === undefined ? o.label : `${o.label}, ${o.count} cards`}
+            accessibilityState={{ selected: active, disabled: empty }}
+            disabled={empty}
+            onPress={() => onChange(o.value)}
+            style={{
+              minHeight: 40,
+              paddingHorizontal: S.md,
+              borderRadius: R.sm,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              borderWidth: 1,
+              backgroundColor: active ? tint(col, C.mode === 'light' ? 0.12 : 0.2) : C.surface,
+              borderColor: active ? col : C.border,
+            }}
+          >
+            <Text
+              style={[T.small, { color: active ? col : empty ? C.faint : C.text, fontWeight: active ? '700' : '500' }]}
+            >
+              {o.label}
+            </Text>
+            {o.count === undefined ? null : (
+              <Text style={[T.micro, { color: active ? col : C.faint, fontVariant: ['tabular-nums'] }]}>
+                {o.count.toLocaleString()}
+              </Text>
+            )}
+          </FocusPressable>
+        );
+      })}
+    </View>
+  );
 }
 
-export const styles = StyleSheet.create({});
+/** Setting with an on/off switch; the whole row is the target. */
+export function Toggle({
+  label,
+  hint,
+  value,
+  onChange,
+  disabled,
+}: {
+  label: string;
+  hint?: string;
+  value: boolean;
+  onChange: (v: boolean) => void;
+  disabled?: boolean;
+}) {
+  const C = usePalette();
+  const T = useTypography();
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      accessibilityState={{ checked: value, disabled }}
+      disabled={disabled}
+      onPress={() => onChange(!value)}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: MIN_TOUCH, opacity: disabled ? 0.55 : 1 }}
+    >
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[T.body, { fontWeight: '600' }]}>{label}</Text>
+        {hint ? <Text style={T.small}>{hint}</Text> : null}
+      </View>
+      <View
+        style={{
+          width: 46,
+          height: 28,
+          borderRadius: 14,
+          padding: 3,
+          backgroundColor: value ? C.accent : C.borderHi,
+          alignItems: value ? 'flex-end' : 'flex-start',
+        }}
+      >
+        <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: value ? C.accentInk : C.surface }} />
+      </View>
+    </Pressable>
+  );
+}
+
+/** Back button on the left, screen actions on the right. */
+export function TopBar({ label = 'Back', onBack, right }: { label?: string; onBack: () => void; right?: React.ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: S.sm }}>
+      <Btn
+        label={label}
+        icon="chevron-back"
+        variant="quiet"
+        small
+        onPress={onBack}
+        style={{ paddingHorizontal: 0, flexShrink: 1 }}
+      />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.xs }}>{right}</View>
+    </View>
+  );
+}

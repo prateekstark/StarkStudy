@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { R, tint, usePalette } from '@/theme';
 
@@ -30,6 +31,7 @@ function TabIcon({
 
 export default function TabLayout() {
   const C = usePalette();
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
@@ -40,11 +42,11 @@ export default function TabLayout() {
           backgroundColor: C.surface,
           borderTopColor: C.border,
           borderTopWidth: 1,
-          height: 68,
+          height: 64 + insets.bottom,
           paddingTop: 4,
-          paddingBottom: 8,
+          paddingBottom: 6 + insets.bottom,
         },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
+        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
         sceneStyle: { backgroundColor: C.bg },
         tabBarItemStyle: { borderRadius: R.md },
       }}
@@ -52,9 +54,9 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Study',
+          title: 'Today',
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon name={focused ? 'layers' : 'layers-outline'} focused={focused} color={String(color)} />
+            <TabIcon name={focused ? 'today' : 'today-outline'} focused={focused} color={String(color)} />
           ),
         }}
       />
@@ -68,9 +70,18 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="practice"
+        options={{
+          title: 'Practice',
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name={focused ? 'barbell' : 'barbell-outline'} focused={focused} color={String(color)} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="progress"
         options={{
-          title: 'Progress',
+          title: 'Insights',
           tabBarIcon: ({ color, focused }) => (
             <TabIcon name={focused ? 'stats-chart' : 'stats-chart-outline'} focused={focused} color={String(color)} />
           ),

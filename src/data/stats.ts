@@ -1,3 +1,4 @@
+import { isWeak, todayKey } from '@/data/scheduler';
 import type { Card, Folder, Srs, StudyState, SubjectId } from '@/types';
 
 export function folderPath(state: StudyState, id: string): Folder[] {
@@ -11,41 +12,73 @@ export function folderPath(state: StudyState, id: string): Folder[] {
   return out;
 }
 
+/**
+ * Lookup tables, rebuilt only when the folder or card map itself changes.
+ * Review grades replace `srs`, not these maps, so screens stay fast mid-session.
+ */
+const childIndex = new WeakMap<StudyState['folders'], Map<string | null, Folder[]>>();
+const cardIndex = new WeakMap<StudyState['cards'], Map<string, string[]>>();
+
+function childMap(state: StudyState): Map<string | null, Folder[]> {
+  let map = childIndex.get(state.folders);
+  if (!map) {
+    map = new Map();
+    for (const f of Object.values(state.folders)) {
+      const list = map.get(f.parentId);
+      if (list) list.push(f);
+      else map.set(f.parentId, [f]);
+    }
+    for (const list of map.values()) list.sort((a, b) => a.name.localeCompare(b.name));
+    childIndex.set(state.folders, map);
+  }
+  return map;
+}
+
+function cardMap(state: StudyState): Map<string, string[]> {
+  let map = cardIndex.get(state.cards);
+  if (!map) {
+    map = new Map();
+    for (const c of Object.values(state.cards)) {
+      const list = map.get(c.folderId);
+      if (list) list.push(c.id);
+      else map.set(c.folderId, [c.id]);
+    }
+    cardIndex.set(state.cards, map);
+  }
+  return map;
+}
+
 export function childrenOf(state: StudyState, parentId: string | null, subject?: SubjectId): Folder[] {
-  return Object.values(state.folders)
-    .filter((f) => f.parentId === parentId && (!subject || f.subject === subject))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const list = childMap(state).get(parentId) ?? [];
+  return subject ? list.filter((f) => f.subject === subject) : list;
 }
 
 export function rootsOf(state: StudyState, subject: SubjectId): Folder[] {
   return childrenOf(state, null, subject);
 }
 
+/** A folder and everything below it, in reading order (parent, then children by name). */
 export function descendantIds(state: StudyState, id: string): string[] {
-  const out = [id];
-  const stack = [id];
-  let guard = 0;
-  while (stack.length && guard++ < 5000) {
-    const parent = stack.pop() as string;
-    for (const f of Object.values(state.folders)) {
-      if (f.parentId === parent) {
-        out.push(f.id);
-        stack.push(f.id);
-      }
-    }
-  }
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const visit = (fid: string) => {
+    if (seen.has(fid)) return;
+    seen.add(fid);
+    out.push(fid);
+    for (const kid of childrenOf(state, fid)) visit(kid.id);
+  };
+  visit(id);
   return out;
 }
 
 export function cardIdsIn(state: StudyState, folderIds: string[]): string[] {
-  const set = new Set(folderIds);
-  return Object.values(state.cards)
-    .filter((c) => set.has(c.folderId))
-    .map((c) => c.id);
+  const map = cardMap(state);
+  return folderIds.flatMap((id) => map.get(id) ?? []);
 }
 
 export interface Counts {
   total: number;
+  /** Studied before and scheduled for now or earlier; unseen cards are in `fresh`. */
   due: number;
   fresh: number;
   weak: number;
@@ -61,12 +94,11 @@ export function countIds(state: StudyState, ids: string[], now = Date.now()): Co
     const s = state.srs[id];
     if (!s || s.reps === 0) {
       fresh++;
-      due++;
       continue;
     }
     if (s.due <= now) due++;
-    if (s.ivl >= 21) strong++;
-    if (s.lapses >= 2 || (s.ivl > 0 && s.ivl < 1) || s.ease <= 1.9) weak++;
+    if (s.s >= 21) strong++;
+    if (isWeak(s)) weak++;
   }
   return { total: ids.length, due, fresh, weak, strong };
 }
@@ -76,9 +108,7 @@ export function folderCounts(state: StudyState, folderId: string, now = Date.now
 }
 
 export function subjectIds(state: StudyState, subject: SubjectId): string[] {
-  return Object.values(state.folders)
-    .filter((f) => f.subject === subject)
-    .map((f) => f.id);
+  return rootsOf(state, subject).flatMap((f) => descendantIds(state, f.id));
 }
 
 export function subjectCardIds(state: StudyState, subject: SubjectId): string[] {
@@ -98,7 +128,7 @@ export interface WeakHit {
   srs: Srs;
 }
 
-/** Cards that keep slipping: lapsed twice, stuck in relearn, or ease collapsed. */
+/** Cards that keep slipping: lapsed twice or rated very difficult, and not yet stable. */
 export function weakCards(state: StudyState, limit = 6, scope?: string[]): WeakHit[] {
   const allowed = scope ? new Set(scope) : null;
   const hits: WeakHit[] = [];
@@ -106,14 +136,14 @@ export function weakCards(state: StudyState, limit = 6, scope?: string[]): WeakH
     if (allowed && !allowed.has(card.id)) continue;
     const srs = state.srs[card.id];
     if (!srs) continue;
-    if (srs.lapses >= 2 || (srs.ivl > 0 && srs.ivl < 1) || srs.ease <= 1.9) hits.push({ card, srs });
+    if (isWeak(srs)) hits.push({ card, srs });
   }
   hits.sort((a, b) => b.srs.lapses - a.srs.lapses || a.srs.due - b.srs.due);
   return hits.slice(0, limit);
 }
 
 /** Starred / bookmarked cards across the deck or within a card ID scope. */
-export function starredCards(state: StudyState, limit = 50, scope?: string[]): Card[] {
+export function starredCards(state: StudyState, limit = Infinity, scope?: string[]): Card[] {
   const allowed = scope ? new Set(scope) : null;
   return Object.values(state.cards)
     .filter((c) => c.starred && (!allowed || allowed.has(c.id)))
@@ -161,18 +191,17 @@ export function missingAnswerTotal(state: StudyState): number {
   return Object.values(state.cards).filter((c) => c.needsAnswer || c.a.trim() === '').length;
 }
 
-export function introducedToday(state: StudyState, today: string): number {
+export function introducedToday(state: StudyState, today: string, scope = Object.keys(state.srs)): number {
   let n = 0;
-  for (const s of Object.values(state.srs)) {
-    if (s.reps > 0 && dayOf(s.first) === today) n++;
+  for (const id of scope) {
+    const s = state.srs[id];
+    if (s && s.reps > 0 && dayOf(s.first) === today) n++;
   }
   return n;
 }
 
 function dayOf(ms: number): string {
-  const d = new Date(ms);
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return todayKey(new Date(ms));
 }
 
 export function folderLabel(state: StudyState, id: string): string {
@@ -202,4 +231,10 @@ export function recentDays(state: StudyState, n = 14): Array<{ key: string; labe
     out.push({ key, label, count: state.dayLog[key] ?? 0 });
   }
   return out;
+}
+
+/** The topic a card belongs to: its folder, skipping a "Prelims"/"Mains" split. */
+export function topicOf(state: StudyState, folderId: string): string {
+  const f = state.folders[folderId];
+  return f?.parentId && /^(prelims|mains)$/i.test(f.name) ? f.parentId : folderId;
 }

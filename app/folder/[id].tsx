@@ -4,24 +4,14 @@ import React, { useMemo, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 
 import * as haptics from '@/data/haptics';
+import { specParams } from '@/data/session';
 import { breadcrumb, cardIdsIn, childrenOf, descendantIds, folderCounts, missingAnswers } from '@/data/stats';
-import { buildQueue, useStore } from '@/data/store';
+import { useStore } from '@/data/store';
 import { dueLabel, plural } from '@/lib/format';
 import { goBack } from '@/lib/nav';
 import { R, S, subjectColor, tint, usePalette, useTypography } from '@/theme';
-import {
-  Btn,
-  Empty,
-  Field,
-  IconBtn,
-  Loading,
-  Panel,
-  Pill,
-  Row,
-  Screen,
-  SectionHead,
-  useNow,
-} from '@/ui/kit';
+import { StudyActions } from '@/ui/StudyActions';
+import { Btn, Empty, Field, IconBtn, Loading, Panel, Pill, Row, Screen, SectionHead, Toggle, useNow } from '@/ui/kit';
 
 export default function FolderScreen() {
   const router = useRouter();
@@ -49,9 +39,7 @@ export default function FolderScreen() {
     const filtered = f
       ? direct.filter(
           (c) =>
-            c.q.toLowerCase().includes(f) ||
-            c.a.toLowerCase().includes(f) ||
-            (c.tag ?? '').toLowerCase().includes(f),
+            c.q.toLowerCase().includes(f) || c.a.toLowerCase().includes(f) || (c.tag ?? '').toLowerCase().includes(f),
         )
       : direct;
     return filtered.sort((a, b) => {
@@ -61,8 +49,10 @@ export default function FolderScreen() {
     });
   }, [state, id, filter]);
 
-  const missing = useMemo(() => (id ? missingAnswers(state, 50, cardIdsIn(state, descendantIds(state, id))) : []), [state, id]);
-  const queued = useMemo(() => (id ? buildQueue(state, id, now).length : 0), [state, id, now]);
+  const missing = useMemo(
+    () => (id ? missingAnswers(state, 50, cardIdsIn(state, descendantIds(state, id))) : []),
+    [state, id],
+  );
   const shown = showAll || filter.trim() ? cards : cards.slice(0, 15);
 
   if (!ready) {
@@ -114,11 +104,16 @@ export default function FolderScreen() {
           style={{ paddingHorizontal: 0, maxWidth: '65%' }}
         />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.xs }}>
-          <Pill label={folder.subject} color={color} />
+          <IconBtn
+            icon="add"
+            label="Add card here"
+            size={44}
+            onPress={() => router.push({ pathname: '/add', params: { folderId: folder.id } })}
+          />
           <IconBtn
             icon="pencil-outline"
             label="Rename folder"
-            size={36}
+            size={44}
             onPress={() => {
               setRenameVal(folder.name);
               setRenaming((v) => !v);
@@ -170,29 +165,16 @@ export default function FolderScreen() {
             <Text style={T.micro}>subtopics</Text>
           </View>
         </View>
-        <Text style={T.micro}>
-          {queued
-            ? `${queued} queued for today (reviews first, up to ${state.settings.newPerDay} new/day).`
-            : 'Nothing due today — tap below to practice any cards in this folder.'}
-        </Text>
-        <View style={{ flexDirection: 'row', gap: S.sm }}>
-          <Btn
-            label={queued ? `Study ${queued}` : 'Practice folder'}
-            icon="play"
-            disabled={counts.total === 0}
-            onPress={() =>
-              router.push({
-                pathname: '/study',
-                params: queued ? { folder: folder.id } : { folder: folder.id, scope: 'all' },
-              })
-            }
-            grow
-          />
-          <Btn
-            label="Add card"
-            icon="add"
-            variant="secondary"
-            onPress={() => router.push({ pathname: '/add', params: { folderId: folder.id } })}
+        <StudyActions scope={{ folder: folder.id }} now={now} />
+        <View style={{ borderTopWidth: 1, borderTopColor: C.border, paddingTop: S.sm }}>
+          <Toggle
+            label="Focus here"
+            hint="Take each day’s new cards from this folder first."
+            value={state.settings.focus.includes(folder.id)}
+            onChange={() => {
+              haptics.tick();
+              dispatch({ type: 'toggleFocus', folderId: folder.id });
+            }}
           />
         </View>
       </Panel>
@@ -205,6 +187,20 @@ export default function FolderScreen() {
             const subKids = childrenOf(state, k.id).length;
             return (
               <Row
+                action={
+                  <IconBtn
+                    icon="shuffle"
+                    label={`Shuffle all of ${k.name}`}
+                    size={44}
+                    color={color}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/study',
+                        params: specParams({ folder: k.id, pool: 'all', order: 'shuffle' }),
+                      })
+                    }
+                  />
+                }
                 key={k.id}
                 onPress={() => router.push({ pathname: '/folder/[id]', params: { id: k.id } })}
                 accessibilityLabel={`${k.name}, ${c.total} cards, ${c.due} due`}
@@ -224,10 +220,10 @@ export default function FolderScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={[T.h2, { fontSize: 15 }]}>{k.name}</Text>
                   <Text style={T.micro}>
-                    {c.total} cards{subKids ? ` · ${plural(subKids, 'subtopic')}` : ''}
+                    {c.total} cards{c.due ? ` · ${c.due} due` : ''}
+                    {subKids ? ` · ${plural(subKids, 'subtopic')}` : ''}
                   </Text>
                 </View>
-                {c.due > 0 ? <Pill label={`${c.due} due`} color={color} /> : <Ionicons name="checkmark-circle" size={17} color={C.good} />}
               </Row>
             );
           })}
@@ -313,7 +309,7 @@ export default function FolderScreen() {
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.xs, flexWrap: 'wrap' }}>
                     <Text style={T.micro}>
                       {isNew ? 'new' : due ? 'due now' : dueLabel(srs.due, now)}
-                      {srs && srs.ivl >= 1 ? ` · ${srs.ivl}d` : ''}
+                      {srs && srs.ivl >= 1 ? ` · ${srs.ivl}d apart` : ''}
                     </Text>
                     {card.tag ? <Pill label={card.tag} color={C.muted} /> : null}
                   </View>
@@ -343,7 +339,8 @@ export default function FolderScreen() {
           <Panel style={{ gap: S.sm, borderColor: tint(C.danger, 0.45) }}>
             <Text style={[T.h2, { fontSize: 15 }]}>Delete “{folder.name}”?</Text>
             <Text style={T.small}>
-              Removes this folder, {kids.length ? `${plural(kids.length, 'subtopic')}, ` : ''}and all {counts.total} cards inside it.
+              Removes this folder, {kids.length ? `${plural(kids.length, 'subtopic')}, ` : ''}and all {counts.total}{' '}
+              cards inside it.
             </Text>
             <View style={{ flexDirection: 'row', gap: S.sm }}>
               <Btn

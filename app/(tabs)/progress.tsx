@@ -1,70 +1,53 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
-import * as haptics from '@/data/haptics';
-import { streak, todayKey } from '@/data/scheduler';
 import {
-  allCounts,
-  masteryPct,
-  missingAnswers,
-  missingAnswerTotal,
-  recentDays,
-  starredCount,
-  subjectCounts,
-} from '@/data/stats';
-import { driver } from '@/data/storage';
+  calibration,
+  effectiveNewPerDay,
+  forecast,
+  leechIds,
+  memory,
+  pace,
+  trueRetention,
+  weakTopics,
+} from '@/data/coach';
+import { nextExam, streak } from '@/data/scheduler';
+import { specParams } from '@/data/session';
+import { recentDays } from '@/data/stats';
 import { useStore } from '@/data/store';
-import { DEFAULT_SYNC_URL } from '@/data/sync';
-import { plural, relativeTime } from '@/lib/format';
-import {
-  R,
-  S,
-  SUBJECTS,
-  subjectColor,
-  tint,
-  usePalette,
-  useTypography,
-} from '@/theme';
-import {
-  Btn,
-  Eyebrow,
-  Field,
-  Loading,
-  Notice,
-  Panel,
-  Pill,
-  Row,
-  Screen,
-  SectionHead,
-  useNow,
-} from '@/ui/kit';
+import { minutesLabel, plural } from '@/lib/format';
+import { mockScore, MARK_RIGHT } from '@/lib/mcq';
+import { S, SUBJECT_LABEL, SUBJECTS, subjectColor, usePalette, useTypography } from '@/theme';
+import { Columns } from '@/ui/Columns';
+import { Bar, IconBtn, Loading, Panel, Row, Screen, SectionHead, useNow } from '@/ui/kit';
 
-export default function ProgressScreen() {
+const pct = (n: number) => `${Math.round(n * 100)}%`;
+const CONFIDENCE = ['No idea', 'Not sure', 'I know it'];
+const day = (ms: number, opts: Intl.DateTimeFormatOptions) => new Date(ms).toLocaleDateString(undefined, opts);
+
+export default function InsightsScreen() {
   const router = useRouter();
   const C = usePalette();
   const T = useTypography();
-  const { state, ready, dispatch, sync, syncNow } = useStore();
+  const { state, ready } = useStore();
   const now = useNow();
-  const [confirmReset, setConfirmReset] = useState(false);
-  const [resetDone, setResetDone] = useState(false);
-  const [showUrlEdit, setShowUrlEdit] = useState(false);
-  const [urlDraft, setUrlDraft] = useState(state.settings.syncUrl || DEFAULT_SYNC_URL);
 
-  const totals = useMemo(() => allCounts(state, now), [state, now]);
-  const streakDays = useMemo(() => streak(state.dayLog), [state.dayLog]);
-  const today = useMemo(() => todayKey(new Date(now)), [now]);
-  const reviewedToday = state.dayLog[today] ?? 0;
-  const days14 = useMemo(() => recentDays(state, 14), [state]);
-  const daysMax = Math.max(1, ...days14.map((d) => d.count));
-  const rows = useMemo(() => SUBJECTS.map((s) => ({ s, c: subjectCounts(state, s, now) })), [state, now]);
-  const weakTotal = totals.weak;
-  const starred = useMemo(() => starredCount(state), [state]);
-  const missingTotal = useMemo(() => missingAnswerTotal(state), [state]);
-  const missingList = useMemo(() => missingAnswers(state, 4), [state]);
-  const newPerDay = state.settings.newPerDay;
-  const isSyncing = sync.phase === 'syncing';
+  const data = useMemo(
+    () => ({
+      mem: memory(state, now),
+      subjects: SUBJECTS.map((s) => ({ s, m: memory(state, now, s) })),
+      ret: trueRetention(state, 30, now),
+      cal: calibration(state),
+      load: forecast(state, 14, now),
+      weak: weakTopics(state, now).slice(0, 6),
+      leeches: leechIds(state),
+      pace: pace(state, now),
+      daily: effectiveNewPerDay(state, now),
+      days: recentDays(state, 14),
+    }),
+    [state, now],
+  );
 
   if (!ready) {
     return (
@@ -74,355 +57,211 @@ export default function ProgressScreen() {
     );
   }
 
+  const { mem, subjects, ret, cal, load, weak, leeches, days } = data;
+  const exam = nextExam(state.settings.exams, now);
+  const reviews = days.reduce((n, d) => n + d.count, 0);
+  const minutes = days.reduce((n, d) => n + (state.dayMs[d.key] ?? 0), 0);
+  const judged = cal.reduce((n, c) => n + c.n, 0);
+  const upcoming = load.reduce((n, d) => n + d.count, 0);
+  const target = state.settings.retention;
+  const mocks = state.mocks.slice(-10);
+  const marks = mocks.reduce((n, m) => n + mockScore(m.right, m.wrong), 0);
+  const outOf = mocks.reduce((n, m) => n + m.total * MARK_RIGHT, 0);
+  const mains = state.mains.slice(-10);
+
   return (
     <Screen>
-      <Eyebrow>Progress & Sync</Eyebrow>
-      <Text style={[T.h1, { marginTop: S.xs }]}>Retention & deck updates</Text>
+      <Text accessibilityRole="header" style={T.display}>
+        Insights
+      </Text>
 
-      {/* Activity & Streak Card */}
-      <Panel elevated style={{ marginTop: S.lg, gap: S.lg }}>
-        <View style={{ flexDirection: 'row', gap: S.md }}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={[T.h1, { fontSize: 30, lineHeight: 36, fontVariant: ['tabular-nums'], color: streakDays ? C.accent : C.heading }]}>{streakDays}</Text>
-            <Text style={T.micro}>day streak</Text>
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={[T.h1, { fontSize: 30, lineHeight: 36, fontVariant: ['tabular-nums'] }]}>{reviewedToday}</Text>
-            <Text style={T.micro}>reviews today</Text>
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={[T.h1, { fontSize: 30, lineHeight: 36, fontVariant: ['tabular-nums'], color: C.good }]}>{masteryPct(totals)}%</Text>
-            <Text style={T.micro}>mastered</Text>
-          </View>
+      <Panel elevated style={{ marginTop: S.lg, gap: S.md }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: S.md }}>
+          <Text style={T.num}>{mem.held.toLocaleString()}</Text>
+          <Text style={[T.body, { flex: 1, paddingBottom: 6 }]}>
+            of {mem.total.toLocaleString()} cards you could likely recall right now
+          </Text>
         </View>
-
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 5, height: 64 }}>
-          {days14.map((d) => {
-            const h = Math.max(5, Math.round((d.count / daysMax) * 48));
-            const isToday = d.key === today;
-            return (
-              <View key={d.key} style={{ flex: 1, alignItems: 'center', gap: 5 }}>
-                <View
-                  style={{
-                    width: '100%',
-                    height: h,
-                    borderRadius: 4,
-                    backgroundColor: isToday
-                      ? C.accent
-                      : d.count
-                        ? tint(C.accent, C.mode === 'light' ? 0.55 : 0.45)
-                        : C.surfaceHi,
-                  }}
-                />
-                <Text style={[T.micro, { fontSize: 9.5, color: isToday ? C.accent : C.faint, fontWeight: isToday ? '700' : '400' }]}>
-                  {d.label}
-                </Text>
-              </View>
-            );
-          })}
-        </View>
-        <Text style={T.micro}>
-          {days14.reduce((n, d) => n + d.count, 0)} reviews in the last 14 days · {totals.strong} cards past 21-day interval
+        <Bar value={mem.total ? mem.held / mem.total : 0} height={8} />
+        <Text style={T.small}>
+          {mem.seen.toLocaleString()} studied so far
+          {mem.seen ? `, at ${pct(mem.recall)} average recall` : ''}.
+          {data.pace && exam
+            ? data.pace.needed <= data.daily
+              ? ` At ${data.daily} new a day you will see everything before ${exam.kind}, with revision time to spare.`
+              : ` You need ${data.pace.needed} new a day to finish before ${exam.kind}; you are set to ${data.daily}.`
+            : ''}
         </Text>
       </Panel>
 
-      {/* Study Material Sync Panel */}
-      <View style={{ marginTop: S.xl, gap: S.sm }}>
-        <SectionHead
-          title="Study material sync"
-          right={<Pill label={`Pack v${state.packVersion}`} color={C.accent} />}
-        />
-        <Panel tone={C.accent} style={{ gap: S.md }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
-            <View
-              style={{
-                width: 42,
-                height: 42,
-                borderRadius: R.md,
-                backgroundColor: tint(C.accent, C.mode === 'light' ? 0.12 : 0.18),
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Ionicons name="cloud-download-outline" size={22} color={C.accent} />
-            </View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={[T.h2, { fontSize: 15.5 }]}>Sync latest deck updates</Text>
-              <Text style={T.micro}>
-                {totals.total.toLocaleString()} cards · {state.lastSyncedAt ? `Synced ${relativeTime(state.lastSyncedAt, now)}` : 'Not synced yet'}
-              </Text>
-            </View>
-          </View>
-
+      <Section title="Is the schedule working?">
+        {ret.n < 20 ? (
           <Text style={T.small}>
-            Fetches newly published study material from GitHub and merges it seamlessly. Your review schedules, streaks, stars, and personal cards are never overwritten.
+            After 20 reviews of cards you learned on an earlier day, this compares what you recalled with your{' '}
+            {pct(target)} target. So far: {ret.n}.
           </Text>
+        ) : (
+          <>
+            <Text style={T.h1}>{pct(ret.rate)} recalled</Text>
+            <Text style={T.small}>
+              Over {plural(ret.n, 'review')} in 30 days. Your target is {pct(target)}; the memory model expected{' '}
+              {pct(ret.expected)}.{' '}
+              {ret.rate < target - 0.05
+                ? 'You are forgetting faster than planned. Add fewer new cards, or raise the target in Settings.'
+                : ret.rate > target + 0.05
+                  ? 'You remember more than planned, so there is room for more new cards.'
+                  : 'On track.'}
+            </Text>
+          </>
+        )}
+      </Section>
 
-          {sync.phase !== 'idle' && sync.message ? (
-            <Notice
-              tone={
-                sync.phase === 'error'
-                  ? 'error'
-                  : sync.phase === 'updated' || sync.phase === 'up-to-date'
-                    ? 'success'
-                    : 'info'
-              }
-              text={sync.message}
-            />
-          ) : null}
-
-          <View style={{ flexDirection: 'row', gap: S.sm }}>
-            <Btn
-              label={isSyncing ? 'Syncing updates…' : 'Check & sync updates'}
-              icon="sync-outline"
-              loading={isSyncing}
-              onPress={() => {
-                haptics.tick();
-                void syncNow();
-              }}
-              grow
-            />
-            <Btn
-              label={showUrlEdit ? 'Hide URL' : 'Source'}
-              variant="secondary"
-              small
-              onPress={() => {
-                setUrlDraft(state.settings.syncUrl || DEFAULT_SYNC_URL);
-                setShowUrlEdit((v) => !v);
-              }}
-            />
-          </View>
-
-          {showUrlEdit ? (
-            <View style={{ gap: S.sm, paddingTop: S.xs, borderTopWidth: 1, borderTopColor: C.border }}>
-              <Field
-                label="Remote pack JSON URL"
-                value={urlDraft}
-                onChangeText={setUrlDraft}
-                autoCapitalize="none"
-                autoCorrect={false}
-                placeholder={DEFAULT_SYNC_URL}
-              />
-              <View style={{ flexDirection: 'row', gap: S.sm }}>
-                <Btn
-                  label="Save URL"
-                  small
-                  variant="secondary"
-                  onPress={() => {
-                    dispatch({ type: 'setSyncUrl', url: urlDraft });
-                    setShowUrlEdit(false);
-                    haptics.success();
-                  }}
-                />
-                <Btn
-                  label="Reset default"
-                  small
-                  variant="ghost"
-                  onPress={() => {
-                    setUrlDraft(DEFAULT_SYNC_URL);
-                    dispatch({ type: 'setSyncUrl', url: DEFAULT_SYNC_URL });
-                  }}
-                />
+      <Section title="Can you trust your confidence?">
+        {judged < 20 ? (
+          <Text style={T.small}>
+            Say how sure you are before each answer. After 20 cards you will see how often “I know it” is really true.
+            So far: {judged}.
+          </Text>
+        ) : (
+          <>
+            {cal.map((c, i) => (
+              <View key={i} style={{ gap: 4 }}>
+                <View style={{ flexDirection: 'row' }}>
+                  <Text style={[T.body, { flex: 1 }]}>{CONFIDENCE[i]}</Text>
+                  <Text style={T.body}>{c.n ? `${pct(c.rate)} right` : 'Not used'}</Text>
+                </View>
+                <Bar value={c.rate} height={8} />
+                <Text style={T.micro}>{plural(c.n, 'card')}</Text>
               </View>
-            </View>
-          ) : null}
-        </Panel>
-      </View>
+            ))}
+            <Text style={T.small}>
+              With one third off per wrong answer, a Prelims attempt pays when you are right more than one time in four.
+              {cal[1].n >= 10 ? ` Your “not sure” cards are right ${pct(cal[1].rate)} of the time.` : ''}
+            </Text>
+          </>
+        )}
+      </Section>
 
-      {/* By Subject */}
-      <View style={{ marginTop: S.xl, gap: S.sm }}>
-        <SectionHead title="By subject" right={<Text style={T.micro}>{totals.total.toLocaleString()} cards</Text>} />
-        {rows.map(({ s, c }) => {
-          const col = subjectColor(s, C.mode);
-          return (
-            <Row key={s} onPress={() => router.push({ pathname: '/subject/[subject]', params: { subject: s } })}>
-              <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: col }} />
-              <View style={{ flex: 1, gap: 6 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Text style={[T.h2, { fontSize: 15 }]}>{s}</Text>
-                  <Text style={T.micro}>
-                    {c.strong}/{c.total} matured
-                  </Text>
-                </View>
-                <View style={{ flexDirection: 'row', height: 6, borderRadius: 3, overflow: 'hidden', backgroundColor: C.surfaceHi }}>
-                  <View style={{ width: `${(c.strong / Math.max(1, c.total)) * 100}%`, backgroundColor: col }} />
-                  <View style={{ width: `${(c.weak / Math.max(1, c.total)) * 100}%`, backgroundColor: tint(C.danger, 0.85) }} />
-                </View>
-                <Text style={T.micro}>
-                  {c.due} due · {c.weak} weak · {masteryPct(c)}% mastery
+      <Section title="Reviews coming up">
+        <Columns
+          markIndex={0}
+          caption={
+            upcoming
+              ? `${plural(upcoming, 'review')} over the next two weeks, before any new cards.`
+              : 'Nothing scheduled yet. Reviews appear here as you study.'
+          }
+          data={load.map((d, i) => ({
+            key: String(d.at),
+            tick: day(d.at, { day: 'numeric' }),
+            value: d.count,
+            detail: `${i === 0 ? 'Due by today' : day(d.at, { weekday: 'long', day: 'numeric', month: 'short' })}: ${plural(d.count, 'review')}`,
+          }))}
+        />
+      </Section>
+
+      <Section title="Last two weeks">
+        <Columns
+          markIndex={days.length - 1}
+          caption={`${plural(reviews, 'card')} in ${minutesLabel(minutes)}. ${plural(streak(state.dayLog), 'day')} in a row.`}
+          data={days.map((d) => ({
+            key: d.key,
+            tick: String(Number(d.key.slice(-2))),
+            value: d.count,
+            detail: `${day(new Date(`${d.key}T12:00:00`).getTime(), { weekday: 'long', day: 'numeric', month: 'short' })}: ${plural(d.count, 'card')}, ${minutesLabel(state.dayMs[d.key] ?? 0)}`,
+          }))}
+        />
+      </Section>
+
+      {weak.length ? (
+        <View style={{ marginTop: S.xl, gap: S.sm }}>
+          <SectionHead title="Shakiest topics" />
+          {weak.map((t) => (
+            <Row
+              action={
+                <IconBtn
+                  icon="shuffle"
+                  label="Drill this topic"
+                  size={44}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/study',
+                      params: specParams({ folder: t.folderId, pool: 'all', order: 'shuffle' }),
+                    })
+                  }
+                />
+              }
+              key={t.folderId}
+              onPress={() => router.push({ pathname: '/folder/[id]', params: { id: t.folderId } })}
+              accessibilityLabel={`${state.folders[t.folderId]?.name}, ${pct(t.recall)} likely to recall`}
+            >
+              <View style={{ flex: 1 }}>
+                <Text style={T.h2}>{state.folders[t.folderId]?.name}</Text>
+                <Text style={T.small}>
+                  {pct(t.recall)} recall, {t.seen} of {t.total} studied{t.weak ? `, ${t.weak} weak` : ''}
                 </Text>
               </View>
             </Row>
-          );
-        })}
-      </View>
-
-      {/* Preferences: Theme & Daily New Limit */}
-      <View style={{ marginTop: S.xl, gap: S.sm }}>
-        <SectionHead title="Preferences" />
-        <Panel style={{ gap: S.lg }}>
-          <View style={{ gap: S.sm }}>
-            <Text style={[T.h2, { fontSize: 15 }]}>Appearance</Text>
-            <View style={{ flexDirection: 'row', gap: S.sm }}>
-              <Btn
-                label="Midnight dark"
-                icon="moon-outline"
-                small
-                grow
-                variant={state.settings.theme === 'dark' ? 'primary' : 'secondary'}
-                onPress={() => dispatch({ type: 'setTheme', theme: 'dark' })}
-              />
-              <Btn
-                label="Warm paper"
-                icon="sunny-outline"
-                small
-                grow
-                variant={state.settings.theme === 'light' ? 'primary' : 'secondary'}
-                onPress={() => dispatch({ type: 'setTheme', theme: 'light' })}
-              />
-            </View>
-          </View>
-
-          <View style={{ height: 1, backgroundColor: C.border }} />
-
-          <View style={{ gap: S.sm }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={[T.h2, { fontSize: 15 }]}>Daily new cards</Text>
-              <Pill label={`${newPerDay} / day`} color={C.accent} />
-            </View>
-            <Text style={T.small}>
-              Reviews always appear first; new unseen cards are introduced up to this daily cap.
-            </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
-              <Btn label="−10" variant="secondary" small onPress={() => dispatch({ type: 'setNewPerDay', value: newPerDay - 10 })} />
-              <Btn label="−1" variant="secondary" small onPress={() => dispatch({ type: 'setNewPerDay', value: newPerDay - 1 })} />
-              <View style={{ flex: 1, alignItems: 'center' }}>
-                <Text style={[T.h1, { fontSize: 26, fontVariant: ['tabular-nums'] }]}>{newPerDay}</Text>
-              </View>
-              <Btn label="+1" variant="secondary" small onPress={() => dispatch({ type: 'setNewPerDay', value: newPerDay + 1 })} />
-              <Btn label="+10" variant="secondary" small onPress={() => dispatch({ type: 'setNewPerDay', value: newPerDay + 10 })} />
-            </View>
-            <View style={{ flexDirection: 'row', gap: S.xs }}>
-              {[10, 20, 30, 50].map((n) => (
-                <Btn
-                  key={n}
-                  label={String(n)}
-                  small
-                  grow
-                  variant={n === newPerDay ? 'primary' : 'ghost'}
-                  onPress={() => dispatch({ type: 'setNewPerDay', value: n })}
-                />
-              ))}
-            </View>
-          </View>
-        </Panel>
-      </View>
-
-      {/* Focused Drills */}
-      <View style={{ marginTop: S.xl, gap: S.sm }}>
-        <SectionHead title="Focused drills" />
-        <View style={{ flexDirection: 'row', gap: S.sm }}>
-          <Panel style={{ flex: 1, gap: S.sm }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Ionicons name="star" size={16} color={C.star} />
-              <Text style={[T.h2, { fontSize: 15 }]}>{starred} starred</Text>
-            </View>
-            <Text style={T.micro}>Bookmarked high-yield cards.</Text>
-            <Btn
-              label="Drill starred"
-              variant="secondary"
-              small
-              disabled={starred === 0}
-              onPress={() => router.push({ pathname: '/study', params: { scope: 'starred' } })}
-              full
-            />
-          </Panel>
-
-          <Panel style={{ flex: 1, gap: S.sm }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Ionicons name="alert-circle" size={16} color={C.danger} />
-              <Text style={[T.h2, { fontSize: 15 }]}>{weakTotal} weak</Text>
-            </View>
-            <Text style={T.micro}>Cards that lapsed twice.</Text>
-            <Btn
-              label="Drill weak"
-              variant="secondary"
-              small
-              disabled={weakTotal === 0}
-              onPress={() => router.push({ pathname: '/study', params: { scope: 'weak' } })}
-              full
-            />
-          </Panel>
-        </View>
-      </View>
-
-      {/* Missing Answers */}
-      {missingTotal > 0 ? (
-        <View style={{ marginTop: S.xl, gap: S.sm }}>
-          <SectionHead title="Missing answers" right={<Text style={T.micro}>{missingTotal} cards</Text>} />
-          <Panel style={{ gap: S.sm }}>
-            <Text style={T.small}>
-              Some archived geography prompts were exported without flip-side answers. Tap any card to fill it in.
-            </Text>
-            {missingList.map((c) => (
-              <Row
-                key={c.id}
-                onPress={() => router.push({ pathname: '/card/[id]', params: { id: c.id } })}
-                style={{ backgroundColor: C.surfaceHi }}
-              >
-                <Text numberOfLines={2} style={[T.small, { flex: 1, color: C.text }]}>
-                  {c.q}
-                </Text>
-                <Pill label="fill in" color={C.accent} />
-              </Row>
-            ))}
-          </Panel>
+          ))}
         </View>
       ) : null}
 
-      {/* Storage & Reset */}
-      <View style={{ marginTop: S.xl, gap: S.sm }}>
-        <SectionHead title="Storage & data" />
-        <Panel style={{ gap: S.sm }}>
-          <Text style={T.micro}>
-            Saved {driver.name === 'file' ? 'to this device’s local app storage' : driver.name === 'localStorage' ? 'in browser local storage' : 'in memory for this session'}.
-            {' '}Offline-first by design.
+      {leeches.length ? (
+        <View style={{ marginTop: S.xl, gap: S.sm }}>
+          <SectionHead title="Cards that will not stick" />
+          <Text style={T.small}>
+            Missed four times or more. Open each one and write a memory hook, or split it into smaller cards.
           </Text>
-          {confirmReset ? (
-            <View style={{ gap: S.sm, paddingTop: S.sm, borderTopWidth: 1, borderTopColor: C.border }}>
-              <Text style={[T.h2, { fontSize: 15 }]}>Reset all review history?</Text>
-              <Text style={T.small}>
-                Schedules, streaks and daily counts are cleared. All folders and cards remain untouched.
+          {leeches.slice(0, 6).map((id) => (
+            <Row
+              key={id}
+              onPress={() => router.push({ pathname: '/card/[id]', params: { id } })}
+              accessibilityLabel={state.cards[id].q.slice(0, 80)}
+            >
+              <Text numberOfLines={2} style={[T.small, { flex: 1, color: C.text }]}>
+                {state.cards[id].q}
               </Text>
-              <View style={{ flexDirection: 'row', gap: S.sm }}>
-                <Btn
-                  label="Yes, reset"
-                  variant="danger"
-                  small
-                  onPress={() => {
-                    dispatch({ type: 'resetProgress' });
-                    setConfirmReset(false);
-                    setResetDone(true);
-                  }}
-                  grow
-                />
-                <Btn label="Cancel" variant="secondary" small onPress={() => setConfirmReset(false)} grow />
-              </View>
-            </View>
-          ) : (
-            <Btn
-              label={resetDone ? 'Progress cleared' : 'Reset review history'}
-              variant="ghost"
-              small
-              onPress={() => setConfirmReset(true)}
-            />
-          )}
-        </Panel>
-        <Text style={[T.micro, { color: C.faint, textAlign: 'center', marginTop: S.sm }]}>
-          StarkStudy · SM-2 Spaced Repetition · Pack v{state.packVersion}
+              <Text style={T.small}>{state.hooks[id] ? 'Has hook' : `${state.srs[id].lapses} misses`}</Text>
+            </Row>
+          ))}
+        </View>
+      ) : null}
+
+      <Section title="Exam practice">
+        <Text style={T.body}>
+          {mocks.length
+            ? `Prelims: ${Math.round((marks / outOf) * 100)}% of marks over your last ${plural(mocks.length, 'sprint')}.`
+            : 'Prelims: no sprints yet.'}
         </Text>
-      </View>
-      <View style={{ height: R.lg }} />
+        <Text style={T.body}>
+          {mains.length
+            ? `Mains: ${pct(mains.reduce((n, m) => n + m.covered / m.total, 0) / mains.length)} of points covered over your last ${plural(mains.length, 'answer')}.`
+            : 'Mains: no written answers yet.'}
+        </Text>
+      </Section>
+
+      <Section title="By subject">
+        {subjects.map(({ s, m }) => (
+          <View key={s} style={{ gap: 4 }}>
+            <View style={{ flexDirection: 'row', gap: S.sm }}>
+              <Text style={[T.body, { flex: 1 }]}>
+                {s} <Text style={{ color: C.muted }}>{SUBJECT_LABEL[s]}</Text>
+              </Text>
+              <Text style={T.body}>{m.total ? pct(m.held / m.total) : '0%'}</Text>
+            </View>
+            <Bar value={m.total ? m.held / m.total : 0} color={subjectColor(s, C.mode)} height={8} />
+          </View>
+        ))}
+        <Text style={T.small}>Share of each subject’s cards you could likely recall now.</Text>
+      </Section>
     </Screen>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View style={{ marginTop: S.xl, gap: S.sm }}>
+      <SectionHead title={title} />
+      <Panel style={{ gap: S.md }}>{children}</Panel>
+    </View>
   );
 }

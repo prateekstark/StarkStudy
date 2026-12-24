@@ -1,7 +1,6 @@
 import type { Card, Folder, PackCard, PackData, PackFolder, StudyState, SubjectId } from '@/types';
 
-export const DEFAULT_SYNC_URL =
-  'https://raw.githubusercontent.com/prateekstark/StarkStudy/main/content/pack.json';
+export const DEFAULT_SYNC_URL = 'https://raw.githubusercontent.com/prateekstark/StarkStudy/main/content/pack.json';
 
 const VALID_SUBJECTS: Set<string> = new Set(['GS1', 'GS2', 'GS3', 'GS4', 'Essay']);
 
@@ -23,7 +22,8 @@ export function validatePack(raw: unknown): PackData {
     if (!f || typeof f !== 'object') continue;
     const rec = f as Record<string, unknown>;
     if (typeof rec.id !== 'string' || typeof rec.name !== 'string') continue;
-    const subj = typeof rec.subject === 'string' && VALID_SUBJECTS.has(rec.subject) ? (rec.subject as SubjectId) : 'GS1';
+    const subj =
+      typeof rec.subject === 'string' && VALID_SUBJECTS.has(rec.subject) ? (rec.subject as SubjectId) : 'GS1';
     folders.push({
       id: rec.id,
       name: rec.name,
@@ -114,11 +114,7 @@ export interface MergeResult {
  * - Respects user deletions recorded in deletedIds.
  * - Adds new pack folders/cards and refreshes unchanged pack items when updated upstream.
  */
-export function mergePackIntoState(
-  state: StudyState,
-  incoming: PackData,
-  syncedAt?: number,
-): MergeResult {
+export function mergePackIntoState(state: StudyState, incoming: PackData, syncedAt?: number): MergeResult {
   const deleted = new Set(state.deletedIds ?? []);
   const folders: Record<string, Folder> = { ...state.folders };
   const cards: Record<string, Card> = { ...state.cards };
@@ -143,11 +139,7 @@ export function mergePackIntoState(
       };
       addedFolders++;
     } else if (existing.source !== 'user') {
-      if (
-        existing.name !== pf.name ||
-        existing.parentId !== pf.parentId ||
-        existing.subject !== pf.subject
-      ) {
+      if (existing.name !== pf.name || existing.parentId !== pf.parentId || existing.subject !== pf.subject) {
         folders[pf.id] = {
           ...existing,
           name: pf.name,

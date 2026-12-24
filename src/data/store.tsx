@@ -1,12 +1,40 @@
 import bundledPackRaw from '@/content/pack.json';
-import { grade, isDue, todayKey } from '@/data/scheduler';
+import { DEFAULT_RETENTION, examTime, grade, nextExam, pullBeforeExam, recallAfter, studyDaysBetween, todayKey, upgradeSrs, type ScheduleOptions } from '@/data/scheduler';
+import { cardIdsIn, descendantIds } from '@/data/stats';
 import { load, save } from '@/data/storage';
 import { DEFAULT_SYNC_URL, fetchRemotePack, mergePackIntoState } from '@/data/sync';
-import type { Card, Folder, Grade, PackData, Srs, StudyState, SyncStatus, ThemeMode } from '@/types';
+import type {
+  Card,
+  Confidence,
+  ExamDates,
+  Folder,
+  Grade,
+  MainsAttempt,
+  MockResult,
+  PackData,
+  SavedSession,
+  Settings,
+  Srs,
+  StudyState,
+  SyncStatus,
+  ThemeMode,
+} from '@/types';
+import { AppState } from 'react-native';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 
-const KEY = 'starkstudy.v1';
-const SEED_VERSION = 2;
+/** Single-file save used before v2; read once to carry progress over, never written. */
+const KEY_V1 = 'starkstudy.v1';
+/** Cards and folders: large, rarely changes. */
+const KEY_LIBRARY = 'starkstudy.v2.library';
+/** Schedules, logs and settings: small, saved after every grade. */
+const KEY_PROGRESS = 'starkstudy.v2.progress';
+/** Copy of the last progress file that loaded cleanly. */
+const KEY_PROGRESS_BACKUP = 'starkstudy.v2.progress.bak';
+const SEED_VERSION = 3;
+const REVLOG_MAX = 6000;
+const SESSIONS_MAX = 3;
+/** Longer gaps are breaks, not study time. */
+const MAX_CARD_MS = 120_000;
 
 const bundledPack = bundledPackRaw as PackData;
 
@@ -18,10 +46,47 @@ interface AddFolderAction {
   id?: string;
 }
 
+/** Everything one grade changes, so undo can put it back exactly. */
+export interface GradeSnapshot {
+  cardId: string;
+  srs: Srs | undefined;
+  dayKey: string;
+  dayCount: number | undefined;
+  dayMs: number | undefined;
+  revlog: StudyState['revlog'];
+}
+
+export function snapshot(state: StudyState, cardId: string, now: number): GradeSnapshot {
+  const dayKey = todayKey(new Date(now));
+  return {
+    cardId,
+    srs: state.srs[cardId],
+    dayKey,
+    dayCount: state.dayLog[dayKey],
+    dayMs: state.dayMs[dayKey],
+    revlog: state.revlog,
+  };
+}
+
+export function scheduleOptions(state: StudyState, cardId: string, now = Date.now()): ScheduleOptions {
+  return {
+    retention: state.settings.retention,
+    exam: nextExam(state.settings.exams, now)?.at,
+    seed: cardId,
+  };
+}
+
 type Action =
   | { type: 'hydrate'; state: StudyState }
-  | { type: 'grade'; cardId: string; g: Grade; now: number }
-  | { type: 'undoGrade'; cardId: string; prevSrs: Srs | undefined; dayKey: string; prevDayCount: number }
+  | { type: 'grade'; cardId: string; g: Grade; now: number; ms?: number; conf?: Confidence; cram?: boolean }
+  | { type: 'undoGrade'; before: GradeSnapshot }
+  | { type: 'setHook'; cardId: string; text: string }
+  | { type: 'saveSession'; session: SavedSession }
+  | { type: 'logMock'; result: MockResult; missed: string[] }
+  | { type: 'logMains'; attempt: MainsAttempt }
+  | { type: 'toggleFocus'; folderId: string }
+  | { type: 'setExams'; exams: ExamDates }
+  | { type: 'setSetting'; patch: Partial<Pick<Settings, 'retention' | 'autoPace' | 'confidence'>> }
   | { type: 'toggleStar'; cardId: string }
   | AddFolderAction
   | { type: 'renameFolder'; id: string; name: string }
@@ -35,17 +100,36 @@ type Action =
   | { type: 'applyPack'; pack: PackData; syncedAt: number }
   | { type: 'resetProgress' };
 
+function readSettings(raw: Partial<Settings> | undefined): Settings {
+  const retention = Number(raw?.retention);
+  const exams: ExamDates = {};
+  if (examTime(raw?.exams?.prelims)) exams.prelims = raw?.exams?.prelims;
+  if (examTime(raw?.exams?.mains)) exams.mains = raw?.exams?.mains;
+  return {
+    newPerDay: raw?.newPerDay ?? 20,
+    theme: raw?.theme === 'light' ? 'light' : 'dark',
+    syncUrl: raw?.syncUrl?.trim() || DEFAULT_SYNC_URL,
+    retention: retention >= 0.8 && retention <= 0.97 ? retention : DEFAULT_RETENTION,
+    exams,
+    autoPace: raw?.autoPace ?? false,
+    confidence: raw?.confidence ?? true,
+    focus: Array.isArray(raw?.focus) ? raw.focus : [],
+  };
+}
+
 function seedState(): StudyState {
   const empty: StudyState = {
     folders: {},
     cards: {},
     srs: {},
-    settings: {
-      newPerDay: 20,
-      theme: 'dark',
-      syncUrl: DEFAULT_SYNC_URL,
-    },
+    settings: readSettings(undefined),
     dayLog: {},
+    dayMs: {},
+    revlog: [],
+    hooks: {},
+    mocks: [],
+    mains: [],
+    sessions: [],
     deletedIds: [],
     packVersion: 0,
     seededVersion: SEED_VERSION,
@@ -53,17 +137,20 @@ function seedState(): StudyState {
   return mergePackIntoState(empty, bundledPack).next;
 }
 
+/** Accepts any earlier save, including SM-2 schedules, and fills in what is missing. */
 function migrateSavedState(parsed: Partial<StudyState>): StudyState {
   const base: StudyState = {
     folders: parsed.folders ?? {},
     cards: parsed.cards ?? {},
-    srs: parsed.srs ?? {},
-    settings: {
-      newPerDay: parsed.settings?.newPerDay ?? 20,
-      theme: parsed.settings?.theme === 'light' ? 'light' : 'dark',
-      syncUrl: parsed.settings?.syncUrl?.trim() || DEFAULT_SYNC_URL,
-    },
+    srs: Object.fromEntries(Object.entries(parsed.srs ?? {}).map(([id, srs]) => [id, upgradeSrs(srs)])),
+    settings: readSettings(parsed.settings),
     dayLog: parsed.dayLog ?? {},
+    dayMs: parsed.dayMs ?? {},
+    revlog: Array.isArray(parsed.revlog) ? parsed.revlog : [],
+    hooks: parsed.hooks ?? {},
+    mocks: Array.isArray(parsed.mocks) ? parsed.mocks : [],
+    mains: Array.isArray(parsed.mains) ? parsed.mains : [],
+    sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
     deletedIds: Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [],
     packVersion: typeof parsed.packVersion === 'number' ? parsed.packVersion : 1,
     packUpdatedAt: parsed.packUpdatedAt,
@@ -86,21 +173,87 @@ function reducer(state: StudyState, action: Action): StudyState {
     case 'grade': {
       const { cardId, g, now } = action;
       const dk = todayKey(new Date(now));
+      const dayLog = { ...state.dayLog, [dk]: (state.dayLog[dk] ?? 0) + 1 };
+      const spent = Math.max(0, Math.min(MAX_CARD_MS, action.ms ?? 0));
+      const dayMs = { ...state.dayMs, [dk]: (state.dayMs[dk] ?? 0) + spent };
+      if (action.cram) return { ...state, dayLog, dayMs };
+      const prev = state.srs[cardId];
+      const elapsed = prev ? studyDaysBetween(prev.last, now) : 0;
+      const predicted = prev && elapsed > 0 ? Math.round(recallAfter(elapsed, prev.s) * 100) : -1;
       return {
         ...state,
-        srs: { ...state.srs, [cardId]: grade(state.srs[cardId], g, now) },
-        dayLog: { ...state.dayLog, [dk]: (state.dayLog[dk] ?? 0) + 1 },
+        srs: { ...state.srs, [cardId]: grade(prev, g, now, scheduleOptions(state, cardId, now)) },
+        dayLog,
+        dayMs,
+        revlog: [...state.revlog.slice(1 - REVLOG_MAX), [now, cardId, g, predicted, action.conf ?? -1]],
       };
     }
     case 'undoGrade': {
-      const srs = { ...state.srs };
-      if (action.prevSrs) srs[action.cardId] = action.prevSrs;
-      else delete srs[action.cardId];
-      const dayLog = { ...state.dayLog };
-      if (action.prevDayCount > 0) dayLog[action.dayKey] = action.prevDayCount;
-      else delete dayLog[action.dayKey];
-      return { ...state, srs, dayLog };
+      const { before } = action;
+      const put = <V,>(map: Record<string, V>, key: string, value: V | undefined) => {
+        const next = { ...map };
+        if (value === undefined) delete next[key];
+        else next[key] = value;
+        return next;
+      };
+      return {
+        ...state,
+        srs: put(state.srs, before.cardId, before.srs),
+        dayLog: put(state.dayLog, before.dayKey, before.dayCount),
+        dayMs: put(state.dayMs, before.dayKey, before.dayMs),
+        revlog: before.revlog,
+      };
     }
+    case 'setHook':
+      if (!action.text.trim()) {
+        const hooks = { ...state.hooks };
+        delete hooks[action.cardId];
+        return { ...state, hooks };
+      }
+      return { ...state, hooks: { ...state.hooks, [action.cardId]: action.text.trim() } };
+    case 'saveSession': {
+      // An empty list of cards means the run is finished or was discarded.
+      const rest = state.sessions.filter((s) => s.id !== action.session.id);
+      return { ...state, sessions: action.session.ids.length ? [action.session, ...rest].slice(0, SESSIONS_MAX) : rest };
+    }
+    case 'logMock': {
+      // Missed cards already in rotation come due now; unseen ones stay new.
+      const srs = { ...state.srs };
+      for (const id of action.missed) {
+        if (srs[id] && srs[id].due > action.result.t) srs[id] = { ...srs[id], due: action.result.t };
+      }
+      const dk = todayKey(new Date(action.result.t));
+      return {
+        ...state,
+        srs,
+        mocks: [...state.mocks, action.result].slice(-200),
+        dayMs: { ...state.dayMs, [dk]: (state.dayMs[dk] ?? 0) + action.result.ms },
+      };
+    }
+    case 'logMains': {
+      const dk = todayKey(new Date(action.attempt.t));
+      return {
+        ...state,
+        mains: [...state.mains, action.attempt].slice(-500),
+        dayMs: { ...state.dayMs, [dk]: (state.dayMs[dk] ?? 0) + action.attempt.ms },
+      };
+    }
+    case 'toggleFocus': {
+      const focus = state.settings.focus.includes(action.folderId)
+        ? state.settings.focus.filter((id) => id !== action.folderId)
+        : [...state.settings.focus, action.folderId];
+      return { ...state, settings: { ...state.settings, focus } };
+    }
+    case 'setExams': {
+      const next = { ...state, settings: readSettings({ ...state.settings, exams: action.exams }) };
+      const now = Date.now();
+      const srs = Object.fromEntries(
+        Object.entries(state.srs).map(([id, s]) => [id, pullBeforeExam(s, now, scheduleOptions(next, id, now))]),
+      );
+      return { ...next, srs };
+    }
+    case 'setSetting':
+      return { ...state, settings: readSettings({ ...state.settings, ...action.patch }) };
     case 'toggleStar': {
       const c = state.cards[action.cardId];
       if (!c) return state;
@@ -131,7 +284,7 @@ function reducer(state: StudyState, action: Action): StudyState {
       };
     }
     case 'deleteFolder': {
-      const doomed = new Set(subtreeIds(state, action.id));
+      const doomed = new Set(descendantIds(state, action.id));
       const folders = { ...state.folders };
       const cards = { ...state.cards };
       const srs = { ...state.srs };
@@ -139,12 +292,10 @@ function reducer(state: StudyState, action: Action): StudyState {
       for (const id of doomed) {
         if (fromPack(id)) deletedSet.add(id);
         delete folders[id];
-        for (const c of Object.values(cards)) {
-          if (c.folderId === id) {
-            if (fromPack(c.id)) deletedSet.add(c.id);
-            delete cards[c.id];
-            delete srs[c.id];
-          }
+        for (const cardId of cardIdsIn(state, [id])) {
+          if (fromPack(cardId)) deletedSet.add(cardId);
+          delete cards[cardId];
+          delete srs[cardId];
         }
       }
       return { ...state, folders, cards, srs, deletedIds: Array.from(deletedSet) };
@@ -205,7 +356,7 @@ function reducer(state: StudyState, action: Action): StudyState {
     case 'applyPack':
       return mergePackIntoState(state, action.pack, action.syncedAt).next;
     case 'resetProgress':
-      return { ...state, srs: {}, dayLog: {} };
+      return { ...state, srs: {}, dayLog: {}, dayMs: {}, revlog: [], mocks: [], mains: [], sessions: [] };
   }
 }
 
@@ -218,80 +369,58 @@ function fromPack(id: string): boolean {
   return !id.startsWith('u-');
 }
 
-function subtreeIds(state: StudyState, folderId: string): string[] {
-  const out = [folderId];
-  for (const f of Object.values(state.folders)) {
-    if (f.parentId === folderId) out.push(...subtreeIds(state, f.id));
+type Library = Pick<StudyState, 'folders' | 'cards' | 'deletedIds' | 'packVersion' | 'packUpdatedAt' | 'packSummary' | 'lastSyncedAt'>;
+
+function splitState(state: StudyState): { library: Library; progress: Omit<StudyState, keyof Library> } {
+  const { folders, cards, deletedIds, packVersion, packUpdatedAt, packSummary, lastSyncedAt, ...progress } = state;
+  return {
+    library: { folders, cards, deletedIds, packVersion, packUpdatedAt, packSummary, lastSyncedAt },
+    progress,
+  };
+}
+
+async function readJson(key: string): Promise<Partial<StudyState> | null> {
+  try {
+    const raw = await load(key);
+    const parsed = raw ? (JSON.parse(raw) as Partial<StudyState>) : null;
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
   }
-  return out;
 }
 
-export function folderCards(state: StudyState, folderId: string): Card[] {
-  return Object.values(state.cards).filter((c) => c.folderId === folderId);
-}
-
-export function subtreeCardIds(state: StudyState, folderId: string): string[] {
-  const ids = new Set(subtreeIds(state, folderId));
-  return Object.values(state.cards)
-    .filter((c) => ids.has(c.folderId))
-    .map((c) => c.id);
-}
-
-export function dueCount(state: StudyState, folderId: string, now = Date.now()): number {
-  const ids = new Set(subtreeCardIds(state, folderId));
-  let n = 0;
-  for (const id of ids) {
-    if (isDue(state.srs[id], now)) n++;
+async function loadSaved(): Promise<StudyState | null> {
+  const old = async () => {
+    const v1 = await readJson(KEY_V1);
+    return v1?.cards && v1.folders ? v1 : null;
+  };
+  let library = await readJson(KEY_LIBRARY);
+  let progress = await readJson(KEY_PROGRESS);
+  if (progress?.srs) {
+    void save(KEY_PROGRESS_BACKUP, JSON.stringify(progress)).catch(() => {});
+  } else {
+    progress = await readJson(KEY_PROGRESS_BACKUP);
   }
-  return n;
+  if (!library?.cards || !library.folders) library = (await old()) ?? (progress ? seedState() : null);
+  if (!library) return null;
+  return migrateSavedState({ ...library, ...(progress ?? (await old()) ?? {}), ...splitState(library as StudyState).library });
 }
 
-export function subtreeCounts(state: StudyState, folderId: string) {
-  const ids = subtreeCardIds(state, folderId);
-  const now = Date.now();
-  let due = 0;
-  let strong = 0;
-  let weak = 0;
-  for (const id of ids) {
-    const s = state.srs[id];
-    if (!s || s.due <= now) due++;
-    if (s && s.ivl >= 21) strong++;
-    if (s && (s.lapses >= 2 || (s.ivl > 0 && s.ivl < 1))) weak++;
-  }
-  return { total: ids.length, due, strong, weak };
+/** Whole save as text, for a backup file. */
+export function exportState(state: StudyState): string {
+  return JSON.stringify({ app: 'starkstudy', savedAt: new Date().toISOString(), ...state });
 }
 
-export interface QueueItem {
-  card: Card;
-  isNew: boolean;
-}
-
-/** Reviews due first, then unseen cards up to the daily new limit. */
-export function buildQueue(state: StudyState, folderId: string | null, now = Date.now()): QueueItem[] {
-  const scope = folderId ? subtreeCardIds(state, folderId) : Object.keys(state.cards);
-  const set = new Set(scope);
-  const today = todayKey(new Date(now));
-  let introducedToday = 0;
-  for (const id of set) {
-    const s = state.srs[id];
-    if (s && s.reps > 0 && todayKey(new Date(s.first)) === today) introducedToday++;
+/** Reads a backup file; throws with a readable reason when it is not one. */
+export function importState(text: string): StudyState {
+  let parsed: Partial<StudyState>;
+  try {
+    parsed = JSON.parse(text) as Partial<StudyState>;
+  } catch {
+    throw new Error('That file is not a StarkStudy backup.');
   }
-  const review: QueueItem[] = [];
-  const fresh: QueueItem[] = [];
-  for (const id of set) {
-    const card = state.cards[id];
-    if (!card) continue;
-    const s = state.srs[id];
-    if (s) {
-      if (s.due <= now) review.push({ card, isNew: false });
-    } else {
-      fresh.push({ card, isNew: true });
-    }
-  }
-  const freshAllowed = Math.max(0, state.settings.newPerDay - introducedToday);
-  review.sort((a, b) => (state.srs[a.card.id]?.due ?? 0) - (state.srs[b.card.id]?.due ?? 0));
-  fresh.sort((a, b) => a.card.createdAt - b.card.createdAt || a.card.id.localeCompare(b.card.id));
-  return [...review, ...fresh.slice(0, freshAllowed)];
+  if (!parsed?.cards || !parsed.folders || !parsed.srs) throw new Error('That file is not a StarkStudy backup.');
+  return migrateSavedState(parsed);
 }
 
 interface Ctx {
@@ -300,6 +429,8 @@ interface Ctx {
   dispatch: React.Dispatch<Action>;
   sync: SyncStatus;
   syncNow: () => Promise<void>;
+  /** Set when the device refused a save. */
+  saveFailed: boolean;
 }
 
 const StoreContext = createContext<Ctx | null>(null);
@@ -308,35 +439,52 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(reducer, null, seedState);
   const [ready, setReady] = useState(false);
   const [sync, setSync] = useState<SyncStatus>({ phase: 'idle' });
+  const [saveFailed, setSaveFailed] = useState(false);
   const hydrated = useRef(false);
   const stateRef = useRef(state);
   stateRef.current = state;
 
   useEffect(() => {
     (async () => {
-      const raw = await load(KEY);
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw) as Partial<StudyState>;
-          if (parsed && parsed.cards && parsed.folders) {
-            dispatch({ type: 'hydrate', state: migrateSavedState(parsed) });
-          }
-        } catch {
-          // corrupt save: keep seeded state
-        }
-      }
+      const saved = await loadSaved();
+      if (saved) dispatch({ type: 'hydrate', state: saved });
       hydrated.current = true;
       setReady(true);
     })();
   }, []);
 
+  const savedLibrary = useRef<Library | null>(null);
+  const savedState = useRef<StudyState | null>(null);
+  const persist = useCallback(async () => {
+    const current = stateRef.current;
+    if (!hydrated.current || savedState.current === current) return;
+    const { library, progress } = splitState(current);
+    const last = savedLibrary.current;
+    const libraryChanged = !last || (Object.keys(library) as Array<keyof Library>).some((k) => last[k] !== library[k]);
+    try {
+      if (libraryChanged) await save(KEY_LIBRARY, JSON.stringify(library));
+      await save(KEY_PROGRESS, JSON.stringify(progress));
+      savedLibrary.current = library;
+      savedState.current = current;
+      setSaveFailed(false);
+    } catch {
+      setSaveFailed(true);
+    }
+  }, []);
+
   useEffect(() => {
-    if (!ready || !hydrated.current) return;
-    const t = setTimeout(() => {
-      void save(KEY, JSON.stringify(state));
-    }, 300);
+    if (!ready) return;
+    const t = setTimeout(() => void persist(), 300);
     return () => clearTimeout(t);
-  }, [state, ready]);
+  }, [state, ready, persist]);
+
+  // Leaving the app must not lose the last grade.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next !== 'active') void persist();
+    });
+    return () => sub.remove();
+  }, [persist]);
 
   const syncNow = useCallback(async () => {
     const current = stateRef.current;
@@ -380,8 +528,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ state, ready, dispatch, sync, syncNow }),
-    [state, ready, sync, syncNow],
+    () => ({ state, ready, dispatch, sync, syncNow, saveFailed }),
+    [state, ready, sync, syncNow, saveFailed],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

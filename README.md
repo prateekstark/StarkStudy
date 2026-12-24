@@ -10,25 +10,39 @@ A few years ago, I spent time preparing for general-studies exams and accumulate
 
 ## Features
 
-- **SM-2 Spaced Repetition**: Four-grade recall scheduling (`Again`, `Hard`, `Good`, `Easy`) with adaptive ease factors, daily new-card caps, and in-session re-queuing of lapsed cards.
-- **Nested Subject & Folder Tree**: Unlimited folder nesting across five top-level decks (`GS1`, `GS2`, `GS3`, `GS4`, `Essay`) with per-folder due counts, mastery bars, and quick subtopic navigation.
-- **One-Tap Deck Sync**: Pulls versioned deck updates directly from a remote JSON URL (defaulting to this repository's `content/pack.json`). Merges new and updated cards non-destructively—local review schedules, streaks, stars, custom cards, and local edits are always preserved.
-- **Full-Text Search & Filtering**: Instantly search across folder names, card questions, answers, and tags, with subject filter chips.
-- **Focused Study Tools**:
-  - Tap anywhere on a card to flip
-  - Star/bookmark high-yield cards and drill starred or weak cards
-  - Instant **Undo** during sessions
-  - Practice/cram mode for any folder or subject even when nothing is scheduled
-  - Add individual cards, bulk-paste (`Q:`/`A:` or `question | answer`), or create/rename/delete folders
-- **Dual Themes**: Switch between **Midnight Dark** and **Warm Paper Light** modes anytime.
-- **Offline-First Storage**: Persists locally via `expo-file-system` on Android/iOS and `localStorage` on web—no accounts, no tracking, no required server.
+**Memory**
+- **FSRS-6 scheduling**: every card has a stability and a difficulty, and comes back when its chance of recall reaches your target (90% by default). Progress saved by the older SM-2 version is converted on first launch.
+- **Exam-aware**: set your Prelims and Mains dates and no card is scheduled past the next one. New cards can be paced to finish a month early.
+- **Recall before reveal**: say how sure you are, then check. Insights shows how often "I know it" was true.
+- **Point checklists**: list answers become tickable points, and the grade is suggested from the share you recalled.
+- **Memory hooks**: write your own cue for a card. Cards missed four times or more ask for one.
+
+**Sessions**
+- **Study all / Shuffle all** at every level: whole subject, topic or subtopic.
+- **Custom sessions**: choose cards (due, all, new, weak, fading, past questions, starred), order (shuffle, mixed topics, most forgotten first, in order), paper (Prelims or Mains) and size.
+- **Practice only** mode that leaves the schedule alone, exact **undo**, and **resume** for unfinished runs.
+
+**Exam practice**
+- **Prelims sprint**: timed four-option papers at 72 seconds a question, +2 and −0.67, with advice on what to attempt. Uses real past questions where the deck has their options; other questions are built from cards in the same topic.
+- **Mains answer writing**: 7 or 11 minute timer, then score your answer against the model points.
+
+**Coach**
+- A daily plan, one piece of advice, a review forecast, the shakiest topics, and measured retention against your target.
+- **Focus folders** that supply each day's new cards first.
+
+**Library and data**
+- Answers drafted by AI (all of Geography) are labelled on the card until you mark them checked; **Practice → AI answers to check** lists them.
+- Unlimited nested folders, full-text search, single or bulk card entry.
+- One-tap deck sync from a JSON URL. Your progress, stars, hooks and edits are never overwritten.
+- Offline, no account. Backup and restore to a file from Settings.
+- Two themes: Slate (dark) and Paper (light).
 
 ## Tech Stack
 
 - **Framework**: Expo SDK 58 + React Native + Expo Router
 - **Language**: TypeScript (strict mode)
 - **Icons**: `@expo/vector-icons` (Ionicons)
-- **Scheduling**: Custom SM-2 engine (`src/data/scheduler.ts`)
+- **Scheduling**: FSRS-6 (`src/data/scheduler.ts`)
 - **Sync**: Non-destructive JSON pack merger (`src/data/sync.ts`)
 
 ## Getting Started
@@ -45,6 +59,13 @@ npm run android   # Android emulator or device via Expo Go
 npm run web       # Local web preview
 ```
 
+Check a change:
+
+```bash
+npm test           # Scheduler, sessions, coach and question logic
+npm run typecheck
+```
+
 ## Updating or Customizing the Deck
 
 The compiled flashcard archive lives in [`content/pack.json`](./content/pack.json) (and is also bundled into [`src/content/pack.json`](./src/content/pack.json) for offline first launch).
@@ -52,14 +73,15 @@ The compiled flashcard archive lives in [`content/pack.json`](./content/pack.jso
 To publish new or updated decks:
 
 1. Add or update source deck files (or drop JSON decks into `content/incoming/`).
+   Answers for cards that have none can go in `content/drafts/*.txt`; they are tagged as AI-written.
 2. Rebuild the versioned pack:
    ```bash
    npm run build-pack
    ```
 3. Push the updated `content/pack.json` to GitHub.
-4. In the app, tap **Sync** on the home screen (or **Check & sync updates** in **Progress**) to pull the latest version automatically.
+4. In the app, tap **Sync** on the home screen (or **Sync now** in **Settings**) to pull the latest version automatically.
 
-You can also point the app at any custom JSON pack URL from **Progress → Study material sync → Source**.
+You can also point the app at any custom JSON pack URL from **Settings → Study material → Change source**.
 
 ## License
 

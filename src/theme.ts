@@ -1,4 +1,4 @@
-import type { TextStyle } from 'react-native';
+import { Platform, type TextStyle } from 'react-native';
 import type { SubjectId, ThemeMode } from '@/types';
 import { useStore } from '@/data/store';
 
@@ -28,59 +28,66 @@ export interface Palette {
   shadow: string;
 }
 
-/** Midnight Ink (Dark) — deep obsidian-navy ground, layered cards, warm gold signal. */
+/** Slate (dark): a school slate, with the green ink that gazetted officers sign in. */
 export const DARK_PALETTE: Palette = {
   mode: 'dark',
-  bg: '#0B1118',
-  surface: '#121B26',
-  surfaceHi: '#1A2636',
-  surfaceElevated: '#162130',
-  border: '#1F2F42',
-  borderHi: '#2E435C',
+  bg: '#101514',
+  surface: '#18201E',
+  surfaceHi: '#222C29',
+  surfaceElevated: '#1B2422',
+  border: '#28332F',
+  borderHi: '#3A4843',
   glassBorder: 'rgba(255,255,255,0.07)',
-  text: '#F3EFE6',
+  text: '#E6ECE8',
   heading: '#FFFFFF',
-  muted: '#94A8B8',
-  faint: '#6C8091',
-  accent: '#F3B94B',
-  accentInk: '#131D27',
-  accentDim: '#6E5626',
-  good: '#5FD18C',
-  hard: '#F3B94B',
-  again: '#F27D74',
-  easy: '#6EC2F0',
-  danger: '#F27D74',
+  muted: '#9DADA6',
+  faint: '#7C8D85',
+  accent: '#4FC892',
+  accentInk: '#06231A',
+  accentDim: '#1F4A3A',
+  good: '#4FC892',
+  hard: '#E9B44C',
+  again: '#F0857B',
+  easy: '#74B9EA',
+  danger: '#F0857B',
   dangerInk: '#2A1210',
-  star: '#F7C948',
+  star: '#F0C544',
   shadow: 'rgba(0,0,0,0.45)',
 };
 
-/** Warm Paper (Light) — tactile parchment canvas, crisp ivory cards, deep editorial ink. */
+/** Answer booklet (light): white sheets on a cool desk, officer's green ink. */
 export const LIGHT_PALETTE: Palette = {
   mode: 'light',
-  bg: '#F6F2EA',
+  bg: '#EEF2F0',
   surface: '#FFFFFF',
-  surfaceHi: '#EFE9DD',
-  surfaceElevated: '#FFFDF8',
-  border: '#E2DACB',
-  borderHi: '#CFC5B2',
-  glassBorder: 'rgba(24,34,47,0.06)',
-  text: '#1F2A37',
-  heading: '#101826',
-  muted: '#5D6B7A',
-  faint: '#8895A4',
-  accent: '#C97B12',
+  surfaceHi: '#E4EAE7',
+  surfaceElevated: '#FFFFFF',
+  border: '#D6DEDA',
+  borderHi: '#B9C5BF',
+  glassBorder: 'rgba(16,32,26,0.06)',
+  text: '#1C2723',
+  heading: '#0D1512',
+  muted: '#52625B',
+  faint: '#6B7B74',
+  accent: '#0B6B49',
   accentInk: '#FFFFFF',
-  accentDim: '#F5DFB8',
-  good: '#1F8A52',
-  hard: '#C97B12',
-  again: '#D64545',
-  easy: '#1D74B8',
-  danger: '#D64545',
+  accentDim: '#CFE5DB',
+  good: '#0B6B49',
+  hard: '#94610A',
+  again: '#B93A32',
+  easy: '#1F67A3',
+  danger: '#B93A32',
   dangerInk: '#FFFFFF',
-  star: '#D99100',
-  shadow: 'rgba(24,34,47,0.08)',
+  star: '#B98200',
+  shadow: 'rgba(16,32,26,0.08)',
 };
+
+/** Reading face for card text; the interface itself uses the system sans. */
+export const READING_FONT = Platform.select({
+  ios: 'Georgia',
+  android: 'serif',
+  default: 'Georgia, "Noto Serif", serif',
+});
 
 /** Default export preserved for static imports; prefer `usePalette()` inside components. */
 export const C = DARK_PALETTE;
@@ -100,12 +107,10 @@ export function makeTypography(p: Palette): Record<
 > {
   return {
     eyebrow: {
-      fontSize: 11,
-      lineHeight: 15,
-      letterSpacing: 1.6,
+      fontSize: 13,
+      lineHeight: 18,
       fontWeight: '700',
       color: p.accent,
-      textTransform: 'uppercase',
     },
     display: {
       fontSize: 28,
@@ -138,9 +143,8 @@ export function makeTypography(p: Palette): Record<
       color: p.muted,
     },
     micro: {
-      fontSize: 11.5,
-      lineHeight: 16,
-      letterSpacing: 0.15,
+      fontSize: 12.5,
+      lineHeight: 17,
       color: p.muted,
     },
     num: {
@@ -168,19 +172,19 @@ export function useTypography() {
 }
 
 export const SUBJECT_COLOR: Record<SubjectId, string> = {
-  GS1: '#F3B94B',
-  GS2: '#68B6F0',
-  GS3: '#5FD18C',
-  GS4: '#C79BF2',
-  Essay: '#F2937E',
+  GS1: '#E9B44C',
+  GS2: '#74B9EA',
+  GS3: '#A9C85A',
+  GS4: '#C3A0EC',
+  Essay: '#F09A82',
 };
 
 export const SUBJECT_COLOR_LIGHT: Record<SubjectId, string> = {
-  GS1: '#C97B12',
-  GS2: '#1D74B8',
-  GS3: '#1F8A52',
-  GS4: '#7E42B8',
-  Essay: '#C8553D',
+  GS1: '#94610A',
+  GS2: '#1F67A3',
+  GS3: '#5A7212',
+  GS4: '#7A45AE',
+  Essay: '#B24A31',
 };
 
 export function subjectColor(subject: SubjectId, mode: ThemeMode = 'dark'): string {

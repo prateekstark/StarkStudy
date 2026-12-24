@@ -22,6 +22,10 @@ function RootNavigator() {
         <Stack.Screen name="folder/[id]" />
         <Stack.Screen name="card/[id]" />
         <Stack.Screen name="study" options={{ animation: 'fade' }} />
+        <Stack.Screen name="session" />
+        <Stack.Screen name="mock" options={{ animation: 'fade' }} />
+        <Stack.Screen name="mains" options={{ animation: 'fade' }} />
+        <Stack.Screen name="settings" />
         <Stack.Screen name="add" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       </Stack>
     </View>

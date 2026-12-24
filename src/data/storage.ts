@@ -94,8 +94,7 @@ function memoryDriver(): StoreDriver {
   };
 }
 
-export const driver: StoreDriver =
-  (Platform.OS === 'web' ? webDriver() : fileDriver()) ?? memoryDriver();
+export const driver: StoreDriver = (Platform.OS === 'web' ? webDriver() : fileDriver()) ?? memoryDriver();
 
 export const load = (key: string) => driver.getItem(key);
 export const save = (key: string, value: string) => driver.setItem(key, value);

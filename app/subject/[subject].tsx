@@ -3,41 +3,24 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
+import { memory } from '@/data/coach';
+import { specParams } from '@/data/session';
 import {
   childrenOf,
   folderCounts,
-  masteryPct,
   missingAnswers,
   rootsOf,
   subjectCardIds,
   subjectCounts,
   weakCards,
 } from '@/data/stats';
-import { buildQueue, useStore } from '@/data/store';
+import { useStore } from '@/data/store';
 import { plural } from '@/lib/format';
 import { goBack } from '@/lib/nav';
-import {
-  R,
-  S,
-  SUBJECT_ICON,
-  SUBJECT_LABEL,
-  subjectColor,
-  tint,
-  usePalette,
-  useTypography,
-} from '@/theme';
+import { R, S, SUBJECT_ICON, SUBJECT_LABEL, subjectColor, tint, usePalette, useTypography } from '@/theme';
 import type { SubjectId } from '@/types';
-import {
-  Bar,
-  Btn,
-  Loading,
-  Panel,
-  Pill,
-  Row,
-  Screen,
-  SectionHead,
-  useNow,
-} from '@/ui/kit';
+import { StudyActions } from '@/ui/StudyActions';
+import { Bar, IconBtn, Loading, Panel, Pill, Row, Screen, SectionHead, TopBar, useNow } from '@/ui/kit';
 
 const KNOWN: SubjectId[] = ['GS1', 'GS2', 'GS3', 'GS4', 'Essay'];
 
@@ -52,26 +35,25 @@ export default function SubjectScreen() {
 
   const roots = useMemo(() => rootsOf(state, subject), [state, subject]);
   const cardIds = useMemo(() => subjectCardIds(state, subject), [state, subject]);
-  const cardIdSet = useMemo(() => new Set(cardIds), [cardIds]);
   const totals = useMemo(() => subjectCounts(state, subject, now), [state, subject, now]);
   const weak = useMemo(() => weakCards(state, 3, cardIds), [state, cardIds]);
   const missing = useMemo(() => missingAnswers(state, 3, cardIds), [state, cardIds]);
   const color = subjectColor(subject, C.mode);
 
-  const queueSize = useMemo(() => {
-    if (!ready) return 0;
-    return buildQueue(state, null, now).filter((item) => cardIdSet.has(item.card.id)).length;
-  }, [state, ready, now, cardIdSet]);
+  const mem = useMemo(() => memory(state, now, subject), [state, now, subject]);
 
   return (
     <Screen>
-      <Btn
-        label="Back"
-        icon="chevron-back"
-        variant="quiet"
-        small
-        onPress={() => goBack(router, '/folders')}
-        style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }}
+      <TopBar
+        onBack={() => goBack(router, '/folders')}
+        right={
+          <IconBtn
+            icon="add"
+            label="Add to this subject"
+            size={44}
+            onPress={() => router.push({ pathname: '/add', params: { subject } })}
+          />
+        }
       />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, marginTop: S.xs }}>
         <View
@@ -109,33 +91,12 @@ export default function SubjectScreen() {
                 <Text style={T.micro}>cards</Text>
               </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={T.h1}>{masteryPct(totals)}%</Text>
-                <Text style={T.micro}>mastered</Text>
+                <Text style={T.h1}>{mem.held.toLocaleString()}</Text>
+                <Text style={T.micro}>likely recalled now</Text>
               </View>
             </View>
-            <Bar value={totals.total ? totals.strong / totals.total : 0} color={color} />
-            <Text style={T.micro}>
-              {plural(roots.length, 'folder')} · {totals.fresh} unseen · {queueSize} in today&apos;s queue
-            </Text>
-            <View style={{ flexDirection: 'row', gap: S.sm }}>
-              <Btn
-                label={queueSize ? `Study ${queueSize}` : 'Practice subject'}
-                icon="play"
-                onPress={() =>
-                  router.push({
-                    pathname: '/study',
-                    params: queueSize ? { subject } : { subject, scope: 'all' },
-                  })
-                }
-                grow
-              />
-              <Btn
-                label="Add"
-                icon="add"
-                variant="secondary"
-                onPress={() => router.push({ pathname: '/add', params: { subject } })}
-              />
-            </View>
+            <Bar value={mem.total ? mem.held / mem.total : 0} color={color} />
+            <StudyActions scope={{ subject }} now={now} />
           </Panel>
 
           <View style={{ marginTop: S.xl, gap: S.sm }}>
@@ -145,6 +106,20 @@ export default function SubjectScreen() {
               const kids = childrenOf(state, f.id);
               return (
                 <Row
+                  action={
+                    <IconBtn
+                      icon="shuffle"
+                      label={`Shuffle all of ${f.name}`}
+                      size={44}
+                      color={color}
+                      onPress={() =>
+                        router.push({
+                          pathname: '/study',
+                          params: specParams({ folder: f.id, pool: 'all', order: 'shuffle' }),
+                        })
+                      }
+                    />
+                  }
                   key={f.id}
                   onPress={() => router.push({ pathname: '/folder/[id]', params: { id: f.id } })}
                   accessibilityLabel={`${f.name}, ${c.total} cards, ${c.due} due`}
@@ -165,10 +140,9 @@ export default function SubjectScreen() {
                     <Text style={[T.h2, { fontSize: 15 }]}>{f.name}</Text>
                     <Text style={T.micro}>
                       {kids.length ? `${plural(kids.length, 'subtopic')} · ` : ''}
-                      {c.total.toLocaleString()} cards
+                      {c.total.toLocaleString()} cards{c.due ? ` · ${c.due} due` : ''}
                     </Text>
                   </View>
-                  {c.due > 0 ? <Pill label={`${c.due} due`} color={color} /> : <Ionicons name="checkmark-circle" size={18} color={C.good} />}
                 </Row>
               );
             })}

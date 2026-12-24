@@ -39,6 +39,24 @@ export function FolderBranch({
   return (
     <View>
       <Row
+        action={
+          kids.length ? (
+            <FocusPressable
+              accessibilityLabel={`${open ? 'Collapse' : 'Expand'} ${folder.name}`}
+              hitSlop={10}
+              onPress={() => setOpen((o) => !o)}
+              style={{
+                width: MIN_TOUCH,
+                height: MIN_TOUCH,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: R.sm,
+              }}
+            >
+              <Chevron open={open} color={C.muted} />
+            </FocusPressable>
+          ) : null
+        }
         indent={depth * 14}
         onPress={() => onSelect(folderId)}
         accessibilityLabel={`${folder.name}, ${counts.total} cards, ${counts.due} due`}
@@ -74,22 +92,6 @@ export function FolderBranch({
           </Text>
         </View>
         {counts.due > 0 ? <Pill label={`${counts.due} due`} color={color} /> : null}
-        {kids.length ? (
-          <FocusPressable
-            accessibilityLabel={`${open ? 'Collapse' : 'Expand'} ${folder.name}`}
-            hitSlop={10}
-            onPress={() => setOpen((o) => !o)}
-            style={{
-              width: 34,
-              height: MIN_TOUCH,
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: R.sm,
-            }}
-          >
-            <Chevron open={open} color={C.muted} />
-          </FocusPressable>
-        ) : null}
       </Row>
       {open ? (
         <View
@@ -174,9 +176,7 @@ export function FolderPicker({
       {selectedPath.length ? (
         <Text style={[T.micro, { color: C.muted }]} numberOfLines={2}>
           {'Target:  '}
-          <Text style={{ color: C.accent, fontWeight: '700' }}>
-            {selectedPath.map((f) => f.name).join('  ›  ')}
-          </Text>
+          <Text style={{ color: C.accent, fontWeight: '700' }}>{selectedPath.map((f) => f.name).join('  ›  ')}</Text>
         </Text>
       ) : (
         <Text style={[T.micro, { color: C.muted }]}>Pick the folder this card belongs to.</Text>
