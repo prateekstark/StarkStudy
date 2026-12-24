@@ -1,0 +1,445 @@
+@c-bd
+• Largest sector: about 56% of gross value added in 2025–26 (2011–12 prices).
+• Employs about 30% of workers, so it is less job-rich than its size suggests.
+• Exports: US$387.6 billion in 2024–25; India is the seventh largest exporter of services.
+• Earns a trade surplus that offsets part of the goods deficit.
+• Attracts a large share of foreign investment, and hosts over 1,700 global capability centres.
+• Supports industry and farming through finance, transport and IT.
+• Concerns: skill gaps, dependence on IT and on Western markets, automation, and low-paid informal work.
+@c-be
+• Quaternary: knowledge and information work, such as research, IT, consulting, education and data analysis.
+• Quinary: top-level decisions and highly specialised skills, such as senior officials, chief executives, leading scientists and legal experts; called gold-collar work.
+• Both are advanced parts of the services sector.
+• Location: not tied to raw materials; found in large cities with talent and networks, such as Bengaluru and Hyderabad.
+• Quaternary processes information; quinary uses it to decide.
+@c-bg
+• Metallic, ferrous: iron ore (Odisha, Chhattisgarh, Karnataka), manganese (Madhya Pradesh, Maharashtra, Odisha), chromite (Odisha).
+• Metallic, non-ferrous: bauxite (Odisha), copper (Madhya Pradesh, Rajasthan, Jharkhand), zinc and lead (Rajasthan), gold (Karnataka).
+• Non-metallic: limestone (Rajasthan, Madhya Pradesh, Andhra Pradesh), mica (Andhra Pradesh, Rajasthan, Jharkhand), gypsum (Rajasthan).
+• Energy, fuel: coal (Odisha, Chhattisgarh, Jharkhand), oil and gas (Mumbai High, Rajasthan, Gujarat, Assam).
+• Energy, atomic: uranium (Jharkhand, Andhra Pradesh), thorium in monazite (Kerala, Tamil Nadu, Odisha).
+@c-bh
+• North-eastern plateau (Chota Nagpur, Odisha, Chhattisgarh): iron, coal, manganese, bauxite, mica; the mineral heartland.
+• Central belt (Madhya Pradesh, Maharashtra, Chhattisgarh): manganese, bauxite, limestone, coal, copper, diamond at Panna.
+• South-western plateau (Karnataka, Goa, Tamil Nadu): iron, gold, manganese, lignite at Neyveli.
+• North-western (Rajasthan, Gujarat): zinc, lead, copper, gypsum, marble, oil.
+• Southern coast (Kerala, Tamil Nadu): monazite and ilmenite sands.
+• Himalayan belt: small deposits of copper, lead, zinc and cobalt; lithium found at Reasi, J&K.
+• Why uneven: metals lie in old Gondwana and Archaean rocks; the alluvial plains have few.
+@c-bi
+• Use: lithium-ion batteries for electric vehicles, phones and power storage; called white gold.
+• Security: India imports almost all of its lithium, mostly from China as cells.
+• World reserves: Chile leads, then Australia; the Lithium Triangle is Chile, Argentina and Bolivia.
+• India: 5.9 million tonnes inferred at Reasi, J&K (2023), and smaller finds in Karnataka and Chhattisgarh.
+• Challenge: Reasi is only at an early stage, its ore is clay, and auctions drew few bidders.
+• Challenge: heavy water use, pollution, a fragile seismic area and local displacement.
+• Challenge: China dominates refining. Steps: KABIL's blocks in Argentina, recycling and the critical mineral mission.
+@c-bj
+• Approved in January 2025, to run for seven years, 2024–25 to 2030–31.
+• Outlay: ₹16,300 crore from the government and about ₹18,000 crore from public companies, ₹34,300 crore in all.
+• Aim: secure the whole chain, from exploration and mining to processing and recycling.
+• Exploration: 1,200 projects by the Geological Survey of India by 2030–31.
+• More than 100 blocks to be auctioned.
+• Overseas assets through KABIL and others, plus stockpiles, processing parks and research centres.
+• Background: India listed 30 critical minerals in 2023; the 2023 mining law amendment lets the Centre auction 24 of them.
+@c-bl
+• Coal: about 75% of electricity generated in 2024 (Ember).
+• Hydro: about 8%.
+• Solar and wind together: about 10%.
+• Nuclear: about 3%; gas: about 2–3%.
+• Fossil fuels in total: about 78%.
+• Trend: in 2025 coal fell to about 71%, while solar and wind rose to about 14%.
+• Do not confuse with capacity: non-fossil sources are over half of installed capacity but generate far less.
+@c-bm
+• Why uneven: oil needs ancient marine sediments rich in organic matter, with heat, porous rock and a sealing trap; few basins have all.
+• West Asia holds nearly half of proven reserves; Venezuela has the largest single share, though of heavy oil.
+• Economic: importers face price shocks and deficits; India imports about 88% of its crude.
+• Political: cartels such as OPEC, conflict, and rivalry over routes such as Hormuz.
+• Exporters risk dependence on oil, or "Dutch disease".
+• Environmental: spills from transport.
+• India's response: varied suppliers, strategic reserves, biofuels and electric vehicles.
+@c-bn
+• Continental shelves: broad, shallow and full of sediment, so most offshore oil is there.
+• Passive margins: thick, undisturbed layers, as off Brazil and West Africa.
+• Large deltas: rapid burial of organic matter, as in the Niger, Mississippi and Krishna–Godavari.
+• Traps: salt domes, faults and folds hold the oil, as in the Gulf of Mexico.
+• Old warm, shallow seas such as the Tethys gave the Persian Gulf its wealth.
+• Main areas: Persian Gulf, North Sea, Gulf of Mexico, Brazil's pre-salt, West Africa, South China Sea; Mumbai High in India.
+• Difference from onshore: costlier, riskier, needs deep-water technology, and involves maritime boundary disputes.
+@c-bp
+• Potential: about 749 GW (2024 estimate); about 300 sunny days a year.
+• Installed: about 175 GW by October 2026, the largest non-fossil source; India is third in the world.
+• PM Surya Ghar (2024): rooftop solar for 1 crore homes, with up to 300 free units a month; over 75 lakh homes reached by December 2026.
+• PM-KUSUM (2019): solar pumps and solar plants on farmland.
+• Solar parks, such as Bhadla (Rajasthan), Pavagada (Karnataka) and Khavda (Gujarat); PLI for modules.
+• International Solar Alliance: started by India and France in 2015.
+• Limits: storage, land, transmission lines, imported cells and panel waste.
+• Leading states: Rajasthan and Gujarat.
+@c-bq
+• Tidal: about 12,455 MW; Gulf of Khambhat about 7,000 MW and Gulf of Kachchh about 1,200 MW; small potential in the Sundarbans.
+• Tidal is still unused at scale because of high cost, silt, corrosion and ecology.
+• Wave: roughly 40 GW, mostly on the west coast.
+• Wind: about 1,164 GW at 150 m above ground; Rajasthan (284 GW) and Gujarat (181 GW) lead.
+• Wind installed: about 57–58 GW by mid-2026, fourth in the world.
+• Offshore wind: about 70 GW off Gujarat and Tamil Nadu; support scheme of ₹7,453 crore approved in 2024.
+@c-br
+• Uneven: potential lies in about eight states.
+• Seasonal: most power comes in the monsoon months, so storage or backup is needed.
+• Old, small turbines hold the best sites, and repowering is slow.
+• Grid: weak transmission and forced curtailment.
+• Land: hard to acquire, with local objections and threats to birds such as the Great Indian Bustard.
+• Money: late payment by state utilities, and low tariffs after auctions.
+• Offshore: high cost and few ports or vessels.
+• Way forward: hybrid projects, green corridors, repowering policy and storage.
+@c-bs
+• Production: at least 5 million tonnes of green hydrogen a year.
+• Renewable power: about 125 GW added for it.
+• Investment: over ₹8 lakh crore; jobs: over 6 lakh.
+• Savings: over ₹1 lakh crore of fossil fuel imports.
+• Emissions: nearly 50 million tonnes less carbon dioxide a year.
+• Approved January 2023 with ₹19,744 crore, mostly for the SIGHT incentive programme.
+• Status: far behind; about 8,000 tonnes a year of capacity by early 2026, held back by cost, water and lack of buyers.
+@c-bt
+• Capacity: about 8.8 GW from 24 reactors, about 3% of electricity; goal of 100 GW by 2047.
+• New law: SHANTI Act 2025 replaced the Atomic Energy Act 1962 and the Civil Liability for Nuclear Damage Act 2010.
+• It allows private companies into nuclear power and gives the Atomic Energy Regulatory Board statutory status.
+• Plan: Homi Bhabha's three stages, ending with thorium.
+• Pros: steady, low-carbon power, little fuel and land, and energy security.
+• Cons: high cost and delay, radioactive waste, accident risk, imported uranium, and local protest as at Kudankulam and Jaitapur.
+• Ahead: small modular reactors, and the fast breeder reactor at Kalpakkam.
+@c-bu
+• Natural gas held tightly in shale rock, released by horizontal drilling and hydraulic fracturing.
+• Reserves: China, Argentina, Algeria and the US lead; the US is the main producer.
+• Security: it made the US the top gas producer and a major exporter, reducing its need for West Asia.
+• It weakened OPEC and Russia; Europe turned to US gas after 2022.
+• Environment: heavy water use, groundwater pollution, methane leaks and small earthquakes.
+• India: basins in Cambay, Krishna–Godavari, Cauvery, Damodar and Assam–Arakan; policy since 2013.
+• Little progress in India because of water shortage, dense population, complex rocks and cost.
+@c-bv
+• Share: about 6–7% of primary energy; the goal is 15% by 2030.
+• Only about 2–3% of electricity, since imported gas is costly; many plants stand idle.
+• About half of demand is met by imported LNG, mainly from Qatar and the US.
+• Domestic sources: Krishna–Godavari basin, Mumbai High, Assam and Tripura.
+• Main users: fertiliser, city gas, power and refineries.
+• Steps: One Nation One Gas Grid, Urja Ganga pipeline, wider city gas network, CBG blending.
+• Role: a cleaner bridge fuel, but it still emits methane and depends on imports.
+@c-bw
+• First generation: from food crops such as sugarcane and maize.
+• Second: from residue and non-food crops, such as the Panipat rice-straw ethanol plant.
+• Third: from algae. Fourth: from engineered organisms that also capture carbon.
+• Ethanol: 20% blending in petrol reached in 2025, five years before the first deadline of 2030.
+• Biodiesel: 5% by 2030; still under 1%.
+• Compressed biogas: 3% in 2026–27, 4% in 2027–28 and 5% from 2028–29 in city gas.
+• Aviation fuel (international flights): 1% in 2027, 2% in 2028, 5% in 2030.
+• Concerns: food against fuel, water use, and mileage in older vehicles.
+@c-by
+• India has about 18% of the world's people but only about 4% of its fresh water, on 2.4% of its land.
+• It gets good rain, about 1,170 mm a year, yet suffers scarcity, because most falls in about 100 days.
+• Floods and drought can strike in the same year, even in the same state.
+• Cherrapunji, one of the wettest places, runs short in winter.
+• India is the world's largest user of groundwater, about a quarter of the total.
+• Dry states grow thirsty crops: rice in Punjab and sugarcane in Maharashtra.
+• So the problem is storage, use and governance more than total supply.
+@c-bz
+• The Falkenmark index uses renewable fresh water per person per year.
+• Stress: below 1,700 cubic metres.
+• Scarcity (shortage): below 1,000 cubic metres.
+• Absolute scarcity: below 500 cubic metres.
+• India: about 1,486 cubic metres in 2021, so water-stressed; expected to be about 1,367 by 2031.
+• Physical scarcity is a lack of water; economic scarcity is a lack of means to use it.
+• Limit: the index hides regional, seasonal and quality differences.
+@c-c0
+• The day when a city's taps are shut off because reservoirs reach a critical low, and people must collect rationed water.
+• The term comes from Cape Town, South Africa, in 2018, when dams neared 13.5%; strict limits and rain avoided it.
+• Chennai faced a similar crisis in June 2019, when its four main reservoirs ran dry.
+• Bengaluru had severe shortages in 2024.
+• Causes: drought, growing demand, lost lakes and overused groundwater.
+• Lesson: manage demand, reuse waste water and harvest rain before a crisis.
+@c-c1
+• Uneven rain in place and season, now more erratic.
+• Overuse of groundwater: 247 billion cubic metres a year, about 61% of what is available; 730 of 6,762 units over-exploited (2025).
+• Farming takes over 80% of water, pushed by free power and support prices for rice and wheat.
+• Population, city growth and industry.
+• Pollution: sewage, arsenic and fluoride.
+• Lost tanks and wetlands, leaking pipes and poor storage.
+• Governance: many agencies, and disputes between states such as over the Cauvery.
+• Way forward: crop change, micro-irrigation, reuse, recharge and community control.
+@c-c2
+• Himalayan glaciers feed the Indus, Ganga and Brahmaputra, and are shrinking faster than before; ICIMOD found loss 65% faster in 2011–20 than in the decade before.
+• First: more meltwater, with floods and glacial lake bursts, as in Sikkim in 2023.
+• Later: after "peak water", around mid-century, dry-season flow falls.
+• The Indus is most at risk, as it depends most on melt; the Ganga depends more on rain.
+• Effects: less irrigation, hydropower and drinking water, and drying springs.
+• Regional: tension with China, Pakistan, Nepal and Bangladesh.
+• Response: glacier monitoring, lake warning systems, storage, spring revival and the National Mission for Sustaining the Himalayan Ecosystem.
+@c-c4
+• Jal Jeevan Mission (2019): tap water for every rural home, now extended to 2028.
+• Atal Bhujal Yojana: community-led groundwater management in seven states.
+• PM Krishi Sinchayee Yojana (2015): "Har Khet ko Pani" and "Per Drop More Crop".
+• Jal Shakti Abhiyan: Catch the Rain, for rainwater harvesting.
+• Namami Gange (2014): cleaning the Ganga.
+• AMRUT 2.0: city water supply, sewage and reuse.
+• Mission Amrit Sarovar (2022): 75 ponds in each district.
+• National Water Mission: 20% better water use efficiency.
+@c-c5
+• Water use efficiency: the share of water supplied that is actually used by the crop, or crop yield per unit of water.
+• India's surface irrigation is only about 30–40% efficient; groundwater about 55–60%.
+• Drip: water drops at the root through pipes; about 90% efficient; good for fruit, vegetables and sugarcane.
+• Sprinkler: sprayed like rain; about 70–80% efficient; good for wheat, pulses and uneven land.
+• Others: micro-sprinklers, rain guns and subsurface drip, with fertiliser in the water (fertigation).
+• Gains: 30–50% less water, higher yield, less weed and power.
+• Limits: high first cost, clogging and small farms. Support: Per Drop More Crop and the Micro Irrigation Fund.
+@c-c6
+• A watershed is an area that drains to one common point.
+• Watershed management: planned use of its land, water and plants to conserve them and support people.
+• Micro-watershed: a small unit of about 500–1,000 hectares, easy for a village to manage.
+• Ridge to valley: treat the upper slopes first, then the lower land.
+• Methods: contour bunds, trenches, check dams, farm ponds, trees and grass.
+• Benefits: groundwater recharge, less erosion, better crops, and jobs that reduce migration.
+• Examples: Sukhomajri, Ralegan Siddhi, Hiware Bazar; the Neeranchal project. Success depends on community participation.
+• Schemes: Watershed Development Component of PMKSY.
+@c-c7
+• Recharge: rooftop and street water led to wells and pits refills aquifers.
+• Supply: stored rain lowers use of borewells and tankers.
+• Less flooding: water is held where it falls.
+• Quality: dilutes salt, fluoride and arsenic, and keeps out sea water on coasts.
+• Lakes and parks: restored lakes, permeable paving and "sponge city" design add recharge.
+• Example: Chennai made it compulsory in 2003, and groundwater rose.
+• Limits: weak enforcement, poor upkeep and pollution. Needs building rules, tax rebates and local monitoring.
+@c-c8
+• The Ganga plain is one of the world's largest aquifers and a granary for rice, wheat and sugarcane.
+• Decline: heavy pumping, cheap power, thirsty crops and weaker monsoon rain; the north-west is worst.
+• Yield: deeper wells cost more, so small farmers irrigate less.
+• Rabi wheat, which depends on groundwater, is most at risk.
+• Quality: arsenic in Bihar and West Bengal enters food.
+• Rivers: less base flow in the Ganga in dry months.
+• National effect: lower stocks, higher prices and risk to the public distribution system.
+• Response: change crops, direct-seeded rice, micro-irrigation, recharge, Atal Bhujal and solar pumps with limits.
+@c-ca
+• Roads: about 63 lakh km, the second largest network; National Highways 1,46,572 km (March 2026).
+• Railways: about 70,000 route km, among the four largest; 99.6% electrified.
+• Airports: 165 in operation (July 2026), up from 74 in 2014.
+• Waterways: 111 National Waterways, 32 operational; 218 million tonnes in 2025–26.
+• Ports: 12 major and over 200 non-major ports; about 95% of trade by volume goes by sea.
+• Roads carry about 70% of freight and about 85–90% of passengers.
+• Logistics cost: estimated at about 8% of GDP in a 2025 government study, below older estimates of 13–14%.
+@c-cb
+• Saves time lost to traffic, raising output.
+• Connects workers to jobs and firms to labour, especially women and the poor.
+• Costs less per passenger and cuts oil imports.
+• Cleaner air and lower emissions, and fewer road deaths.
+• Raises land values and guides compact growth (transit-oriented development).
+• India: metros run over 1,000 km in more than 20 cities, but cities have too few buses.
+• Needs: last-mile links, one ticket (National Common Mobility Card), electric buses (PM e-Bus Sewa) and safe walking.
+@c-cc
+• Vande Bharat: semi-high-speed trains made in India; Amrit Bharat and Namo Bharat for other routes.
+• Dedicated Freight Corridors: Eastern (1,337 km) and Western (1,506 km).
+• Kavach: Indian system to prevent collisions.
+• Amrit Bharat Station Scheme: over 1,300 stations.
+• Mumbai–Ahmedabad high-speed rail: 508 km, with Japanese help.
+• Electrification: 99.6% of broad gauge by March 2026; goal of net zero by 2030.
+• Kashmir link (2025), with the Chenab Bridge, the world's highest railway bridge.
+• Gati Shakti cargo terminals.
+@c-ce
+• Bharatmala Pariyojana (2017): about 34,800 km of economic corridors, border and coastal roads; no new projects are being added.
+• Pradhan Mantri Gram Sadak Yojana (2000): all-weather village roads; phase IV began in 2024 for 25,000 habitations.
+• Golden Quadrilateral, and North–South and East–West corridors, under NHDP.
+• PM Gati Shakti (2021): one digital plan across ministries.
+• Setu Bharatam: bridges to replace level crossings on highways.
+• Parvatmala: ropeways in hills.
+• Expressways: Delhi–Mumbai (about 1,350 km). FASTag for tolls; Hybrid Annuity Model for finance.
+@c-cf
+• Among the world's top three domestic aviation markets.
+• Airports: 165 in operation by July 2026, up from 74 in 2014.
+• UDAN (2016): cheap regional flights; 679 routes linking 95 airports, heliports and water aerodromes; over 1.68 crore passengers.
+• Modified UDAN: ₹28,840 crore for 2026–27 to 2035–36, including 100 airports on unused airstrips.
+• NABH Nirman, DigiYatra and Krishi Udan.
+• New greenfield airports such as Navi Mumbai and Noida (Jewar).
+• Issues: costly fuel, few airlines, crowded metros, pilot shortage, and safety after the Ahmedabad crash of June 2025.
+@c-cg
+• India has about 14,500 km of navigable waterways, but they carry only about 2% of freight.
+• Seasonal flow: many rivers are too shallow outside the monsoon.
+• Silt and shifting channels need constant dredging.
+• Few terminals, vessels and links to road and rail; low bridges.
+• Water is also taken for irrigation; ecological concerns, as for the Ganges dolphin.
+• Advantages: cheapest mode per tonne-km, fuel-saving, low pollution, little land, good for bulky goods.
+• Progress: National Waterways Act 2016 (111 waterways), Jal Marg Vikas on NW-1, Jalvahak scheme; cargo rose from 29 to 218 million tonnes (2014–15 to 2025–26).
+@c-ch
+• 12 major ports under the Centre, and over 200 non-major ports under states.
+• Sea routes carry about 95% of trade by volume and about 70% by value.
+• Major ports handled 915 million tonnes in 2025–26; Deendayal (Kandla) led, then Paradip and Jawaharlal Nehru Port.
+• Mundra (Gujarat): largest private port. Kamarajar (Ennore): first corporate major port.
+• Vizhinjam (Kerala): first deep-water transhipment port, opened 2025.
+• Vadhavan (Maharashtra): approved in 2024 as the 13th major port.
+• Programmes: Sagarmala, Maritime India Vision 2030, Amrit Kaal Vision 2047 and Major Port Authorities Act 2021.
+@c-ci
+• Plan to move water from surplus to deficit basins, by the National Water Development Agency (1982).
+• 30 links: 16 peninsular and 14 Himalayan.
+• First under way: Ken–Betwa, for Bundelkhand; ₹44,605 crore, foundation stone laid in December 2024.
+• Expected gains: about 35 million hectares irrigated, 34,000 MW of power, less flood and drought, and navigation.
+• Concerns: forest loss (part of Panna Tiger Reserve), displacement and huge cost.
+• Rivers may not have real "surplus", and climate change alters flow.
+• Disputes between states, and with Nepal and Bangladesh.
+• Alternatives: watershed work, crop change and better efficiency first.
+@c-cj
+• Advantages: cheap to run and good over long distances for oil, gas and slurry.
+• Continuous flow in any weather, with little loss or theft.
+• Crosses hard terrain and seas; uses little land, energy or labour.
+• Lower pollution and less traffic.
+• Disadvantages: high cost to build, and fixed route and capacity.
+• Carries only a few kinds of goods.
+• Leaks are hard to find and repair; risk of sabotage.
+• India: Hazira–Vijaipur–Jagdishpur, Urja Ganga, Kandla–Gorakhpur LPG line.
+@c-ck
+• Hazard: a dangerous event or condition that may cause harm, such as an earthquake or cyclone.
+• Disaster: serious disruption when a hazard strikes vulnerable people and exceeds their ability to cope.
+• Risk depends on hazard, exposure and vulnerability, reduced by capacity.
+• Example: an earthquake in an empty desert is a hazard; in a crowded city with weak buildings it is a disaster.
+• Hazards may be natural, but disasters are largely shaped by human choices.
+• Law: Disaster Management Act 2005 defines disaster in Section 2(d).
+@c-cl
+• Earthquakes: about 58.6% of the land is prone to moderate or very strong ones.
+• Floods: over 40 million hectares, about 12% of the land.
+• Cyclones and tsunamis: about 5,700 km of the 7,516 km coastline (the coast was re-measured in 2025 as about 11,099 km).
+• Drought: about 68% of the cultivable area.
+• Landslides: about 12–15% of the land; sources differ.
+• Reasons: young Himalayas, monsoon, long coast.
+• Human reasons: dense population, poverty, unplanned building and climate change.
+@c-cn
+• The Indian plate pushes into the Eurasian plate at about 4–5 cm a year, building strain in the Himalayas.
+• Active faults: Main Central, Main Boundary and Himalayan Frontal Thrusts.
+• The Andaman–Nicobar islands lie on a subduction zone.
+• Old faults in the peninsula can reactivate, as at Latur (1993), Koyna (1967) and Bhuj (2001).
+• About 59% of the land is at risk; many Himalayan segments are overdue for a large earthquake.
+• Losses are high because of weak buildings, crowding and poor code enforcement; soft soil in the plains amplifies shaking.
+• Response: zoning, IS codes, retrofitting, early warning (Uttarakhand's app) and drills.
+@c-co
+• 26 January 2001, magnitude about 7.7; nearly 14,000 to 20,000 deaths and over 1.6 lakh injured.
+• Showed that severe earthquakes occur within a plate, far from its edge.
+• Buildings failed in distant Ahmedabad, exposing poor construction and soft-soil effects.
+• Changed policy from relief to preparedness and risk reduction.
+• Gujarat set up its own disaster authority in 2001 and passed a law in 2003, a model for the national Act of 2005.
+• Reconstruction was led by owners and "build back better" became a model.
+• Revised seismic zones followed in 2002.
+@c-cp
+• Foreshock: a smaller earthquake before the main one in the same place; known as such only afterwards.
+• Mainshock: the largest in the sequence.
+• Aftershock: smaller ones that follow as the crust adjusts; fewer and weaker with time (Omori's law), for days to years.
+• Swarm: many earthquakes of similar size over days to months with no clear mainshock.
+• Swarms are often linked to fluids or magma; examples are Palghar in Maharashtra (since 2018) and Santorini (2025).
+• Aftershocks matter because they bring down damaged buildings and hinder rescue.
+@c-cr
+• Conditions: sea above 26.5°C, Coriolis force, low wind shear, moist air and an existing disturbance.
+• Seasons: April–June and October–December.
+• About five or six form each year in the north Indian Ocean, and two or three become severe.
+• The Bay of Bengal has about four times as many as the Arabian Sea: it is warmer, less salty at the surface and gets remnants of Pacific storms.
+• The Arabian Sea is catching up as it warms.
+• IMD scale by wind: cyclonic storm (62–88 km/h) up to super cyclonic storm (222 km/h or more).
+• Odisha, Andhra Pradesh, West Bengal, Tamil Nadu and Gujarat are most exposed.
+@c-cs
+• When two cyclones come close, usually within about 1,400 km, they start to circle a common centre.
+• Named after Sakuhei Fujiwhara, who described it in 1921.
+• If similar in strength, they rotate around each other and may move apart.
+• If one is stronger, it may absorb the weaker.
+• It makes paths hard to forecast.
+• Examples: Hilary and Irwin in the eastern Pacific (2017); Seroja and Odette near Australia (2021).
+@c-ct
+• Struck Gopalpur, Odisha, on 12 October 2013 with winds of about 200–215 km/h.
+• Nearly 10–12 lakh people were moved, one of India's largest evacuations.
+• Deaths were about 45, against about 10,000 in the 1999 super cyclone.
+• Accurate IMD forecasts four to five days ahead.
+• Odisha's own disaster authority (set up in 1999), shelters and trained volunteers.
+• Clear "zero casualty" goal, with NDRF and supplies placed early.
+• The UN praised it. Later tests: Fani (2019), and Dana (2024).
+• Remaining gap: livelihoods, homes and power lines still suffer heavy loss.
+@c-cu
+• Potential: fisheries, ports, offshore oil and gas, wind and tidal energy, minerals (monazite), salt and tourism.
+• The coast supports trade, 12 major ports and lakhs of fishing families; mangroves and reefs add ecological value.
+• Hazards: cyclones, storm surge, tsunami, erosion, sea-level rise, oil spills.
+• Preparedness: IMD forecasts, INCOIS tsunami warning, shelters under the National Cyclone Risk Mitigation Project.
+• Coastal rules: CRZ 2019 and Integrated Coastal Zone Management.
+• Success: deaths have fallen sharply, as in Odisha.
+• Gaps: weak rules, building near the shore, poor west-coast readiness, livelihoods uninsured.
+• Way forward: mangrove shields, resilient ports, CDRI standards and trained communities.
+@c-cw
+• IMD: a drought exists when seasonal rain is 26% or more below normal; 26–50% is moderate and over 50% severe.
+• Meteorological: rainfall well below normal.
+• Hydrological: rivers, reservoirs and groundwater fall.
+• Agricultural: too little soil moisture for crops.
+• Socio-economic: shortage harms incomes, food and prices.
+• The Manual for Drought Management (2016) uses rainfall, crop, soil moisture, water and remote-sensing indicators.
+• IMD now prefers the term "deficient year" to "drought year" for all India.
+@c-cx
+• Age and rock: the Himalayas are young, still rising and made of loose, folded sediment; the Ghats are old, hard basalt and gneiss.
+• Earthquakes: frequent in the Himalayas, few in the Ghats.
+• Slopes: steeper and higher, cut by fast, snow-fed rivers.
+• Glaciers, snowmelt and cloudbursts add water.
+• Human action: roads, tunnels, dams and deforestation on weak slopes.
+• The Western Ghats: mostly triggered by heavy monsoon rain on deep weathered soil.
+• They are not safe: Malin (2014) and Wayanad (2024), where over 250 people died, show the effect of quarrying and land-use change.
+@c-cy
+• Natural: steep slopes and weak or jointed rock.
+• Heavy rain and cloudbursts, the most common trigger in India.
+• Earthquakes and river cutting at the base.
+• Snowmelt and glacial lake bursts.
+• Human: cutting slopes for roads, blasting, mining and quarrying.
+• Deforestation, shifting cultivation and unplanned building; blocked drainage.
+• Mitigation: hazard zoning (GSI's national mapping), retaining walls, drainage, trees and rules on building.
+• Warning: GSI's National Landslide Forecasting Centre; NDMA's 2019 strategy.
+@c-cz
+• Local plans to prevent deaths in heatwaves through warning, preparation and coordination.
+• Parts: colour-coded alerts, public advice, trained health staff, and cool spaces and water; longer-term steps such as cool roofs and trees.
+• Pioneer: Ahmedabad (2013), the first in South Asia, after the 2010 heatwave caused about 1,300 extra deaths.
+• It is estimated to avoid over 1,000 deaths a year.
+• Now used in over 20 states and many cities, guided by NDMA.
+• IMD heatwave: at least 40°C in plains or 30°C in hills, and 4.5°C or more above normal; or 45°C and above.
+• Gaps: little money or legal backing, weak targeting of outdoor workers, and humidity ignored.
+@c-d0
+• Flood-prone area: over 40 million hectares, about 12% of the land.
+• Ganga and Brahmaputra basins are worst: Assam, Bihar, Uttar Pradesh and West Bengal; about 40% of Assam is prone.
+• Also deltas of the Mahanadi, Krishna and Godavari, and increasingly dry states such as Rajasthan and Gujarat.
+• Natural causes: heavy monsoon rain, silt-laden Himalayan rivers, cyclones, cloudbursts, snowmelt.
+• Human causes: building on floodplains, deforestation, breached embankments, sudden dam release and blocked drains.
+• Impact: about 1,600 deaths a year on average, with crop and home losses.
+• Response: Flood Management Programme, CWC forecasts, floodplain zoning, wetlands and cooperation with Nepal.
+@c-d2
+• About 36% of India's forest is prone to frequent fires (Forest Survey of India).
+• Over 95% are caused by people: burning for grass, mahua and tendu collection, shifting cultivation, and carelessness.
+• Natural factors: dry heat, wind, lightning, and dry pine needles in Uttarakhand.
+• Season: November to June, with a peak from March to May.
+• Most detections in 2023–24: Uttarakhand, Odisha and Chhattisgarh.
+• Effects: lost biodiversity and soil, carbon emissions, black carbon on glaciers.
+• Response: FSI satellite alerts, fire lines, the National Action Plan on Forest Fires (2018), community teams and use of pine needles.
+@c-d3
+• Store: reservoirs, tanks, floodplain wetlands and farm ponds hold flood water for the dry season.
+• Move: canals and river links carry it to dry areas.
+• Recharge: flood water spread over sandy land refills aquifers, as in the Ganga Water Machine idea and the Holiya system of Gujarat.
+• Farm: flood-tolerant rice and use of fertile silt.
+• Navigate: barrages, dredging and stored water keep depth all year, as on NW-1 and NW-2.
+• Benefits: more crops, hydropower and cheap transport, and less damage.
+• Limits: silt, displacement, cost and relations with neighbours; needs basin-wide planning.
+@c-d4
+• Causes: intense rain, concrete surfaces, lost lakes and floodplains, small clogged drains, high tide, and poor planning.
+• Examples: Mumbai (2005), Chennai (2015), Hyderabad (2020), Bengaluru (2022).
+• Sponge city: parks, permeable paving, wetlands and green roofs that soak up rain.
+• Restore lakes and natural drains, and enforce floodplain zones.
+• Separate storm drains, sized for present rainfall; rain harvesting and pumping stations.
+• Technology: radar, flood warning such as IFLOWS-Mumbai and Chennai's system, GIS maps and sensors.
+• Governance: NDMA guidelines (2010), a single responsible agency, and the Urban Flood Risk Management Programme.
+@c-d5
+• Glacial Lake Outburst Flood: sudden release of water from a lake held by ice or loose moraine.
+• Triggers: avalanche, landslide or ice falling into the lake.
+• Heavy rain or cloudburst, and earthquake.
+• Melting of ice inside the dam, seepage or overtopping; warming makes lakes larger and more numerous.
+• Cases: Chorabari lake at Kedarnath (2013); South Lhonak, Sikkim (October 2023), which destroyed the Teesta III dam.
+• India has identified nearly 200 high-risk lakes; a ₹150 crore programme covers four Himalayan states.
+• Steps: satellite watch, draining lakes by siphon, sirens, and no building in the flood path.
+@c-d6
+• Main cause: undersea earthquakes at subduction zones, usually above magnitude 7 and shallow, that lift the sea floor.
+• Others: undersea landslides, volcanic eruptions (Krakatoa 1883, Tonga 2022) and, rarely, meteorites.
+• Behaviour: up to 800 km/h but low in deep water; slows and rises near the coast.
+• 26 December 2004: magnitude 9.1 off Sumatra; about 2.3 lakh deaths in all and over 10,000 in India.
+• Indian Tsunami Early Warning Centre at INCOIS, Hyderabad (2007): uses seismic stations, bottom pressure recorders and tide gauges; warns within about 10 minutes.
+• It also serves other Indian Ocean countries.
+• Source areas for India: Andaman–Sumatra and Makran.
+• Community: UNESCO's Tsunami Ready villages in Odisha, mock drills, mangroves and shelters.

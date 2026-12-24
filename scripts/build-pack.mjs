@@ -16,6 +16,9 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const CONTENT_PACK = path.join(ROOT, 'content', 'pack.json');
 const SRC_PACK = path.join(ROOT, 'src', 'content', 'pack.json');
 const POLITY_HTML = path.join(ROOT, 'Polity flashcards (offline).html');
+const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
+// Must match AI_TAG in src/data/session.ts.
+const AI_TAG = 'AI-written, not yet checked';
 const INCOMING_DIR = path.join(ROOT, 'content', 'incoming');
 // Raw source decks are gitignored; look in the repo root first, then new_fcs/.
 const ANCIENT_MEDIEVAL_HTML = [
@@ -256,6 +259,28 @@ function loadIncomingDecks() {
   return { folders, cards };
 }
 
+/**
+ * Fills cards that have no answer from `content/drafts/*.txt` ("@card-id" line, then the answer)
+ * and tags them as AI-written. A card with a real answer is never touched.
+ */
+function applyDraftAnswers(cardById) {
+  if (!fs.existsSync(DRAFTS_DIR)) return 0;
+  let filled = 0;
+  for (const file of fs.readdirSync(DRAFTS_DIR).filter((f) => f.endsWith('.txt')).sort()) {
+    const blocks = fs.readFileSync(path.join(DRAFTS_DIR, file), 'utf8').split(/^@/m).slice(1);
+    for (const block of blocks) {
+      const [id, ...lines] = block.split('\n');
+      const card = cardById.get(id.trim());
+      if (!card) throw new Error(`${file}: no card with id ${id.trim()}`);
+      if (card.a.trim() && card.tag !== AI_TAG) continue;
+      const { needsAnswer, ...rest } = card;
+      cardById.set(card.id, { ...rest, a: lines.join('\n').trim(), tag: AI_TAG });
+      filled++;
+    }
+  }
+  return filled;
+}
+
 const STAGES = [
   { key: 'prelims', name: 'Prelims', test: /^(Critical · )?Prelims\b/i },
   { key: 'mains', name: 'Mains', test: /^(Critical · )?Mains\b/i },
@@ -321,6 +346,7 @@ function main() {
   for (const f of incoming.folders) folderById.set(f.id, f);
   for (const c of incoming.cards) cardById.set(c.id, c);
 
+  const drafted = applyDraftAnswers(cardById);
   splitByExamStage(folderById, cardById);
 
   const folders = Array.from(folderById.values());
@@ -358,6 +384,7 @@ function main() {
   console.log(`Built StarkStudy pack v${nextVersion} (${changed ? 'updated' : 'unchanged'})`);
   console.log(`Folders: ${folders.length} | Cards: ${cards.length}`);
   console.log('By subject:', bySubj);
+  console.log(`AI-written answers: ${drafted}`);
   console.log(`Written to:\n  - ${CONTENT_PACK}\n  - ${SRC_PACK}`);
 }
 
