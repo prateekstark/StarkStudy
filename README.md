@@ -66,6 +66,58 @@ npm test           # Scheduler, sessions, coach and question logic
 npm run typecheck
 ```
 
+## Rebuilding from a Clean Checkout
+
+The repository holds source only. Everything below is generated, ignored by git, and safe to delete to free disk space (`node_modules/` alone is over 500 MB).
+
+| Path | What it is | How to rebuild |
+|---|---|---|
+| `node_modules/` | Dependencies, at the versions in `package-lock.json` | `npm ci` |
+| `.expo/`, `expo-env.d.ts` | Expo cache and generated types | `npm start` |
+| `dist/` | Static web build | `npx expo export -p web` |
+| `android/` | Native Android project, generated from `app.json` | `npx expo prebuild -p android` |
+
+You need Node.js 22. Run `npm ci` first, because every other step depends on it:
+
+```bash
+npm ci
+npm test
+npm run typecheck
+npm start
+```
+
+`content/pack.json` and `src/content/pack.json` are committed, so you only need `npm run build-pack` after changing a deck.
+
+### Android APK
+
+The easiest way is to let GitHub build it, with no Android tools on your machine. Push a version tag and the APK is attached to the matching release:
+
+```bash
+git tag v1.1.0
+git push origin v1.1.0
+```
+
+You can also run the **Android APK** workflow by hand from the Actions tab.
+
+To build locally you need Java 21 and the Android SDK, with `ANDROID_HOME` set. The build downloads several GB of Gradle and NDK files:
+
+```bash
+npm ci
+npx expo prebuild -p android --no-install
+cd android
+NODE_ENV=production ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+```
+
+The APK is written to `android/app/build/outputs/apk/release/app-release.apk`.
+
+### Free the space again
+
+Run this from the project folder:
+
+```bash
+rm -rf node_modules dist .expo android expo-env.d.ts
+```
+
 ## Updating or Customizing the Deck
 
 The compiled flashcard archive lives in [`content/pack.json`](./content/pack.json) (and is also bundled into [`src/content/pack.json`](./src/content/pack.json) for offline first launch).
