@@ -90,11 +90,11 @@ npm start
 
 ### Android APK
 
-The easiest way is to let GitHub build it, with no Android tools on your machine. Push a version tag and the APK is attached to the matching release:
+The easiest way is to let GitHub build it, with no Android tools on your machine. Push a version tag that has not been used yet and the APK is attached to the matching release:
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
 You can also run the **Android APK** workflow by hand from the Actions tab.
