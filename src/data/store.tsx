@@ -86,7 +86,7 @@ type Action =
   | { type: 'logMains'; attempt: MainsAttempt }
   | { type: 'toggleFocus'; folderId: string }
   | { type: 'setExams'; exams: ExamDates }
-  | { type: 'setSetting'; patch: Partial<Pick<Settings, 'retention' | 'autoPace' | 'confidence'>> }
+  | { type: 'setSetting'; patch: Partial<Pick<Settings, 'retention' | 'autoPace' | 'confidence' | 'noNonsense'>> }
   | { type: 'toggleStar'; cardId: string }
   | AddFolderAction
   | { type: 'renameFolder'; id: string; name: string }
@@ -113,6 +113,7 @@ function readSettings(raw: Partial<Settings> | undefined): Settings {
     exams,
     autoPace: raw?.autoPace ?? false,
     confidence: raw?.confidence ?? true,
+    noNonsense: raw?.noNonsense ?? false,
     focus: Array.isArray(raw?.focus) ? raw.focus : [],
   };
 }

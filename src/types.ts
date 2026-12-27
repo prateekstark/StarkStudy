@@ -53,6 +53,8 @@ export interface Settings {
   autoPace: boolean;
   /** Ask for a confidence call before showing the answer. */
   confidence: boolean;
+  /** Full screen and Do Not Disturb while the app is open. */
+  noNonsense: boolean;
   /** Folder ids that new cards are drawn from first. */
   focus: string[];
 }

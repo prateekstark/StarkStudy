@@ -52,6 +52,7 @@ function fresh(settings = {}) {
         exams: {},
         autoPace: false,
         confidence: true,
+        noNonsense: false,
         focus: [],
         ...settings,
       },

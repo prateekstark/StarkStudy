@@ -6,6 +6,7 @@ import { openBackup, saveBackup } from '@/data/backup';
 import { effectiveNewPerDay, NEXT_CYCLE, pace } from '@/data/coach';
 import * as haptics from '@/data/haptics';
 import { examTime, todayKey } from '@/data/scheduler';
+import { openAccessSettings, supported, useDndAllowed } from '@/data/noNonsense';
 import { exportState, importState, useStore } from '@/data/store';
 import { DEFAULT_SYNC_URL } from '@/data/sync';
 import { dateLabel, plural, relativeTime } from '@/lib/format';
@@ -22,6 +23,7 @@ export default function SettingsScreen() {
   const T = useTypography();
   const { state, ready, dispatch, sync, syncNow } = useStore();
   const now = useNow();
+  const dndAllowed = useDndAllowed();
   const { settings } = state;
   const [prelims, setPrelims] = useState<string | null>(null);
   const [mains, setMains] = useState<string | null>(null);
@@ -79,6 +81,27 @@ export default function SettingsScreen() {
       <Text accessibilityRole="header" style={[T.display, { marginTop: S.sm }]}>
         Settings
       </Text>
+
+      {supported ? (
+        <Section title="No-nonsense mode">
+          <Toggle
+            label="Block everything while I study"
+            hint="Full screen, with no calls, messages, notifications or alarms while StarkStudy is open. This includes emergencies and family. Everything comes back when you leave the app."
+            value={settings.noNonsense}
+            onChange={(noNonsense) => {
+              dispatch({ type: 'setSetting', patch: { noNonsense } });
+              if (noNonsense && !dndAllowed) openAccessSettings();
+            }}
+          />
+          {settings.noNonsense && !dndAllowed ? (
+            <Notice
+              tone="error"
+              text="Calls and notifications still get through. Allow Do Not Disturb access for StarkStudy."
+              action={<Btn label="Allow" small onPress={openAccessSettings} />}
+            />
+          ) : null}
+        </Section>
+      ) : null}
 
       <Section title="Exam dates">
         <Text style={T.small}>
