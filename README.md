@@ -30,6 +30,10 @@ A few years ago, I spent time preparing for general-studies exams and accumulate
 - A daily plan, one piece of advice, a review forecast, the shakiest topics, and measured retention against your target.
 - **Focus folders** that supply each day's new cards first.
 
+**No-nonsense mode** (Android build only)
+- Full screen, with Do Not Disturb letting nothing through while the app is open: no calls, messages, banners or alarms. Turn it on in Settings and allow Do Not Disturb access once.
+- Your own Do Not Disturb setup returns when you leave the app. It needs the APK, because the native code in `modules/no-nonsense` is not part of Expo Go.
+
 **Library and data**
 - Answers drafted by AI (all of Geography) are labelled on the card until you mark them checked; **Practice → AI answers to check** lists them.
 - Unlimited nested folders, full-text search, single or bulk card entry.

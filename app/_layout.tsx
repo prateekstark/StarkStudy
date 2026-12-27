@@ -1,15 +1,22 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 
-import { StoreProvider } from '@/data/store';
+import { setNoNonsense, supported } from '@/data/noNonsense';
+import { StoreProvider, useStore } from '@/data/store';
 import { usePalette } from '@/theme';
 
 function RootNavigator() {
   const C = usePalette();
+  const { state, ready } = useStore();
+  const { noNonsense } = state.settings;
+  useEffect(() => {
+    if (ready) setNoNonsense(noNonsense);
+  }, [ready, noNonsense]);
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <StatusBar style={C.mode === 'light' ? 'dark' : 'light'} />
+      <StatusBar style={C.mode === 'light' ? 'dark' : 'light'} hidden={supported && noNonsense} />
       <Stack
         screenOptions={{
           headerShown: false,
