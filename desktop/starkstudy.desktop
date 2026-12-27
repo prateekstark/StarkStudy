@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=StarkStudy
+Comment=Flashcards with a locked study session
+Exec=starkstudy
+Icon=starkstudy
+Terminal=false
+Categories=Education;
+StartupWMClass=starkstudy

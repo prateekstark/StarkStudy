@@ -70,6 +70,19 @@ npm test           # Scheduler, sessions, coach and question logic
 npm run typecheck
 ```
 
+## Ubuntu App
+
+`desktop/` wraps the web build in a small GTK app with a **Lock me in** button. A locked session runs StarkStudy alone on its own virtual terminal, inside the [cage](https://github.com/cage-kiosk/cage) kiosk compositor, for 25 to 180 minutes. Your desktop keeps running, out of reach, until the time is up or you type the sentence to leave early.
+
+```bash
+npm ci
+npx expo export -p web --output-dir dist/web
+desktop/build-deb.sh
+sudo apt install ./dist/starkstudy_1.0.0_all.deb
+```
+
+It needs Ubuntu with systemd. Remove it with `sudo apt remove starkstudy`. Restarting the computer always ends a locked session.
+
 ## Rebuilding from a Clean Checkout
 
 The repository holds source only. Everything below is generated, ignored by git, and safe to delete to free disk space (`node_modules/` alone is over 500 MB).
